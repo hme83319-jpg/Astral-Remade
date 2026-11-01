@@ -78,7 +78,7 @@ function Workspace({ session }: { session: Session }) {
     setNames(Object.fromEntries((p ?? []).map((x) => [x.id, x.username])));
     const rank: Record<Role, number> = { admin: 3, moderator: 2, user: 1 };
     const map: Record<string, Role> = {};
-    (r ?? []).forEach((x) => { if (!map[x.user_id] || rank[x.role] > rank[map[x.user_id]]) map[x.user_id] = x.role; });
+    (r ?? []).forEach((x) => { const cur = map[x.user_id]; if (!cur || rank[x.role] > rank[cur]) map[x.user_id] = x.role; });
     setRoles(map);
   };
 
