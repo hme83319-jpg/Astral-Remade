@@ -8,3 +8,4 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Chat permissions (posting in admin-only channels, deleting others' messages, granting roles) are enforced by database RLS via has_role(); UI checks are cosmetic only.
