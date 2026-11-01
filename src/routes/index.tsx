@@ -5,6 +5,7 @@ import {
   Search, ChevronLeft, ChevronRight, RotateCw, Gauge,
 } from "lucide-react";
 import bg from "@/assets/astral-bg.jpg";
+import { ChatView } from "@/components/ChatView";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -115,6 +116,8 @@ function Index() {
               </div>
               <div className="glass rounded-lg py-2 text-center text-xs text-muted-foreground">{TIPS[tip]}</div>
             </div>
+          ) : tab === "Chat" ? (
+            <ChatView />
           ) : (
             <div className="glass-strong mx-auto mt-10 w-full max-w-xl rounded-2xl p-10 text-center">
               <h2 className="text-2xl font-semibold">{tab}</h2>
