@@ -62,10 +62,14 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
+  --glass: oklch(0.12 0 0 / 55%);
+  --glass-strong: oklch(0.1 0 0 / 70%);
+  --glass-border: oklch(1 0 0 / 10%);
+  --glow: 0 0 24px oklch(1 0 0 / 12%);
+  --radius: 0.75rem;
+  --background: oklch(0.08 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.14 0 0 / 60%);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
@@ -73,13 +77,13 @@
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.2 0 0);
+  --muted-foreground: oklch(0.62 0 0);
+  --accent: oklch(1 0 0 / 10%);
+  --accent-foreground: oklch(0.98 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
+  --border: oklch(1 0 0 / 10%);
   --input: oklch(0.929 0.013 255.508);
   --ring: oklch(0.704 0.04 256.788);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -142,3 +146,30 @@
     color: var(--color-foreground);
   }
 }
+
+@theme inline {
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-border: var(--glass-border);
+  --font-sans: "Outfit", system-ui, sans-serif;
+}
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid var(--glass-border);
+}
+@utility glass-strong {
+  background: var(--glass-strong);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 30px 60px -20px oklch(0 0 0 / 80%);
+}
+@utility hover-glow {
+  &:hover { box-shadow: var(--glow); }
+}
+@keyframes drift {
+  0% { transform: scale(1.15) translate(0, 0) rotate(0deg); }
+  50% { transform: scale(1.25) translate(-3%, 2%) rotate(2deg); }
+  100% { transform: scale(1.15) translate(0, 0) rotate(0deg); }
+}
+@utility animate-drift { animation: drift 60s ease-in-out infinite; }

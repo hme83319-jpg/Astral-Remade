@@ -1,24 +1,128 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  Home, BookOpen, Sparkles, Music, Monitor, MessageSquare, User, LayoutGrid, Settings,
+  Search, ChevronLeft, ChevronRight, RotateCw, Gauge,
+} from "lucide-react";
+import bg from "@/assets/astral-bg.jpg";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Astral — Start Page" },
+      { name: "description", content: "Astral: a frosted-glass start page with quick links to your favorite tools." },
+      { property: "og:title", content: "Astral — Start Page" },
+      { property: "og:description", content: "A frosted-glass start page with quick links to your favorite tools." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const NAV = [
+  { id: "Home", icon: Home }, { id: "Books", icon: BookOpen }, { id: "AI", icon: Sparkles },
+  { id: "Music", icon: Music }, { id: "VMs", icon: Monitor }, { id: "Chat", icon: MessageSquare },
+  { id: "Account", icon: User }, { id: "Apps", icon: LayoutGrid }, { id: "Settings", icon: Settings },
+];
+const MODES = ["VanillaPXY", "UV", "SJ"];
+const APPS = [
+  ["Google", "google.com"], ["Wikipedia", "wikipedia.org"], ["Google Docs", "docs.google.com"],
+  ["Google Drive", "drive.google.com"], ["Google Sheets", "sheets.google.com"], ["Google Slides", "slides.google.com"],
+  ["Desmos", "desmos.com"], ["GeoGebra", "geogebra.org"], ["Wolfram Alpha", "wolframalpha.com"], ["GitHub", "github.com"],
+];
+const TIPS = ["Tip: Join the discord server!", "Tip: Press Enter in the search bar to go.", "Tip: Pin your favorite apps."];
+
+function openQuery(q: string) {
+  const t = q.trim();
+  if (!t) return;
+  const url = /^https?:\/\//.test(t) ? t : /\.[a-z]{2,}/i.test(t) && !t.includes(" ") ? `https://${t}` : `https://www.google.com/search?q=${encodeURIComponent(t)}`;
+  window.open(url, "_blank", "noopener");
+}
+
 function Index() {
+  const [tab, setTab] = useState("Home");
+  const [mode, setMode] = useState("VanillaPXY");
+  const [q, setQ] = useState("");
+  const [tip, setTip] = useState(0);
+  useEffect(() => {
+    const i = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 5000);
+    return () => clearInterval(i);
+  }, []);
+  const submit = (e: FormEvent) => { e.preventDefault(); openQuery(q); };
+
+  const Modes = ({ small }: { small?: boolean }) => (
+    <div className={`flex gap-1 rounded-lg bg-muted/60 p-1 ${small ? "text-[10px]" : "text-xs"}`}>
+      {MODES.map((m) => (
+        <button key={m} type="button" onClick={() => setMode(m)}
+          className={`rounded-md px-2.5 py-1 transition-colors ${mode === m ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+          {m}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="relative min-h-screen overflow-hidden bg-background font-sans text-foreground">
+      <img src={bg} alt="" width={1920} height={1088} className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-70 animate-drift" />
+      <div className="relative flex min-h-screen gap-2 p-2">
+        <aside className="glass sticky top-2 flex h-[calc(100vh-1rem)] w-48 shrink-0 flex-col rounded-xl p-3">
+          <h1 className="mb-4 px-2 text-lg font-semibold">Astral</h1>
+          <nav className="flex flex-col gap-0.5">
+            {NAV.map(({ id, icon: Icon }) => (
+              <button key={id} onClick={() => setTab(id)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${tab === id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+                <Icon className="h-4 w-4" />{id}
+              </button>
+            ))}
+          </nav>
+          <div className="mt-auto"><Modes small /></div>
+        </aside>
+
+        <main className="flex min-w-0 flex-1 flex-col gap-6">
+          <form onSubmit={submit} className="glass flex items-center gap-3 rounded-xl px-4 py-2 text-muted-foreground">
+            <Search className="h-4 w-4" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
+              className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground" />
+            <span className="text-[10px] font-semibold tracking-widest text-foreground">{mode.toUpperCase().replace("PXY", "|PXY")}</span>
+            <button type="button" onClick={() => setTab("Home")} className="hover:text-foreground"><Home className="h-4 w-4" /></button>
+            <ChevronLeft className="h-4 w-4" /><ChevronRight className="h-4 w-4" />
+            <button type="button" onClick={() => location.reload()} className="hover:text-foreground"><RotateCw className="h-4 w-4" /></button>
+            <Gauge className="h-4 w-4" />
+          </form>
+
+          {tab === "Home" ? (
+            <div className="mx-auto mt-10 w-full max-w-2xl space-y-3">
+              <section className="glass-strong rounded-2xl px-6 py-8 text-center">
+                <h2 className="text-3xl font-bold">Astral</h2>
+                <p className="mt-1 text-xs text-muted-foreground">Made by @hme83319-jpg</p>
+                <form onSubmit={submit} className="mt-6 flex items-center gap-3 rounded-xl border border-glass-border bg-glass-strong px-4 py-2">
+                  <Search className="h-4 w-4 text-muted-foreground" />
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
+                    className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+                  <Modes />
+                </form>
+              </section>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                {APPS.map(([name, host]) => (
+                  <a key={name} href={`https://${host}`} target="_blank" rel="noopener noreferrer"
+                    className="glass-strong hover-glow flex flex-col items-center gap-2 rounded-xl p-4 transition-transform duration-200 hover:scale-105">
+                    <img src={`https://www.google.com/s2/favicons?domain=${host}&sz=128`} alt="" className="h-8 w-8 rounded-md" loading="lazy" />
+                    <span className="text-xs font-semibold">{name}</span>
+                    <span className="text-[10px] text-muted-foreground">{host}</span>
+                  </a>
+                ))}
+              </div>
+              <div className="glass rounded-lg py-2 text-center text-xs text-muted-foreground">{TIPS[tip]}</div>
+            </div>
+          ) : (
+            <div className="glass-strong mx-auto mt-10 w-full max-w-xl rounded-2xl p-10 text-center">
+              <h2 className="text-2xl font-semibold">{tab}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">This section is coming soon.</p>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
