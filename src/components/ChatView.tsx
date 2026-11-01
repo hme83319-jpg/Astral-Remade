@@ -52,7 +52,7 @@ function AuthCard() {
   );
 }
 
-function RoleBadge({ role }: { role?: Role }) {
+function RoleBadge({ role }: { role: Role | undefined }) {
   if (role === "admin") return <span className="rounded bg-badge-admin px-1.5 py-0.5 text-[10px] font-semibold text-badge-admin-foreground">Admin</span>;
   if (role === "moderator") return <span className="rounded bg-badge-mod px-1.5 py-0.5 text-[10px] font-semibold text-badge-mod-foreground">Mod</span>;
   return null;
