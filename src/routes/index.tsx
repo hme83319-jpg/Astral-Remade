@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import bg from "@/assets/astral-bg.jpg";
 import { ChatView } from "@/components/ChatView";
+import { AccountView } from "@/components/AccountView";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -118,6 +119,8 @@ function Index() {
             </div>
           ) : tab === "Chat" ? (
             <ChatView />
+          ) : tab === "Account" ? (
+            <AccountView />
           ) : (
             <div className="glass-strong mx-auto mt-10 w-full max-w-xl rounded-2xl p-10 text-center">
               <h2 className="text-2xl font-semibold">{tab}</h2>

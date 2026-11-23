@@ -1,0 +1,1 @@
+CREATE POLICY "profile media signed in read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'profile-media');

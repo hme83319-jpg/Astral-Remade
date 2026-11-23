@@ -15,6 +15,20 @@
       "when": 1795478157134,
       "tag": "0001_owner_admin_and_role_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795478318081,
+      "tag": "0002_profile_customization",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795478332771,
+      "tag": "0003_profile_media_read",
+      "breakpoints": true
     }
   ]
 }

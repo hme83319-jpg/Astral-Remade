@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Hash, LogOut, Trash2, Shield, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { Avatar } from "@/components/Avatar";
 
 type Role = "admin" | "moderator" | "user";
 type Channel = { id: string; name: string; admin_only_post: boolean };
@@ -64,6 +65,7 @@ function Workspace({ session }: { session: Session }) {
   const [active, setActive] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
+  const [avatars, setAvatars] = useState<Record<string, string | null>>({});
   const [roles, setRoles] = useState<Record<string, Role>>({});
   const [online, setOnline] = useState<string[]>([]);
   const [text, setText] = useState("");
@@ -72,10 +74,11 @@ function Workspace({ session }: { session: Session }) {
 
   const loadPeople = async () => {
     const [{ data: p }, { data: r }] = await Promise.all([
-      supabase.from("profiles").select("id, username"),
+      supabase.from("profiles").select("id, username, display_name, avatar_url"),
       supabase.from("user_roles").select("user_id, role"),
     ]);
-    setNames(Object.fromEntries((p ?? []).map((x) => [x.id, x.username])));
+    setNames(Object.fromEntries((p ?? []).map((x) => [x.id, x.display_name || x.username])));
+    setAvatars(Object.fromEntries((p ?? []).map((x) => [x.id, x.avatar_url])));
     const rank: Record<Role, number> = { admin: 3, moderator: 2, user: 1 };
     const map: Record<string, Role> = {};
     (r ?? []).forEach((x) => { const cur = map[x.user_id]; if (!cur || rank[x.role] > rank[cur]) map[x.user_id] = x.role; });
@@ -167,10 +170,10 @@ function Workspace({ session }: { session: Session }) {
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
           {messages.map((m) => (
             <div key={m.id} className="group flex gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold uppercase">{(names[m.user_id] ?? "?")[0]}</div>
+              <Avatar path={avatars[m.user_id]} name={names[m.user_id] ?? "?"} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold">@{names[m.user_id] ?? "unknown"}</span>
+                  <span className="font-semibold">{names[m.user_id] ?? "unknown"}</span>
                   <RoleBadge role={roles[m.user_id]} />
                   <span className="text-muted-foreground">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                 </div>
@@ -199,7 +202,8 @@ function Workspace({ session }: { session: Session }) {
         {people.map((uid) => (
           <div key={uid} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm">
             <span className={`h-2 w-2 rounded-full ${online.includes(uid) ? "bg-status-online" : "bg-muted"}`} />
-            <span className={`truncate ${online.includes(uid) ? "" : "text-muted-foreground"}`}>@{names[uid]}</span>
+            <Avatar path={avatars[uid]} name={names[uid] ?? "?"} className="h-6 w-6 text-[10px]" />
+            <span className={`truncate ${online.includes(uid) ? "" : "text-muted-foreground"}`}>{names[uid]}</span>
             <RoleBadge role={roles[uid]} />
             {isAdmin && uid !== me && roles[uid] !== "admin" && (
               <button title={roles[uid] === "moderator" ? "Remove moderator" : "Make moderator"} onClick={() => toggleMod(uid)} className="ml-auto text-muted-foreground hover:text-foreground">
