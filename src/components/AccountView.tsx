@@ -33,7 +33,7 @@ function Editor({ session }: { session: Session }) {
     const up = await supabase.storage.from("profile-media").upload(path, file, { contentType: file.type });
     if (up.error) { setBusy(false); return setMsg(up.error.message); }
     const old = p?.[field];
-    const { error } = await supabase.from("profiles").update({ [field]: path }).eq("id", me);
+    const { error } = await supabase.from("profiles").update(field === "avatar_url" ? { avatar_url: path } : { banner_url: path }).eq("id", me);
     setBusy(false);
     if (error) return setMsg(error.message);
     if (old) supabase.storage.from("profile-media").remove([old]);
