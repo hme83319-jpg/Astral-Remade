@@ -29,6 +29,13 @@
       "when": 1795478332771,
       "tag": "0003_profile_media_read",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795478621542,
+      "tag": "0004_member_scoped_reads",
+      "breakpoints": true
     }
   ]
 }
