@@ -14,6 +14,32 @@ export type Database = {
   }
   public: {
     Tables: {
+      bans: {
+        Row: {
+          banned_by: string | null
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          banned_by?: string | null
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          banned_by?: string | null
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       channels: {
         Row: {
           admin_only_post: boolean
@@ -34,6 +60,72 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      custom_roles: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          name: string
+          perm_ban: boolean
+          perm_delete_messages: boolean
+          perm_manage_channels: boolean
+          perm_mute: boolean
+          perm_post_locked: boolean
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+          perm_ban?: boolean
+          perm_delete_messages?: boolean
+          perm_manage_channels?: boolean
+          perm_mute?: boolean
+          perm_post_locked?: boolean
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          perm_ban?: boolean
+          perm_delete_messages?: boolean
+          perm_manage_channels?: boolean
+          perm_mute?: boolean
+          perm_post_locked?: boolean
+        }
+        Relationships: []
+      }
+      member_roles: {
+        Row: {
+          role_id: string
+          user_id: string
+        }
+        Insert: {
+          role_id: string
+          user_id: string
+        }
+        Update: {
+          role_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_roles_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "custom_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       messages: {
         Row: {
@@ -69,6 +161,32 @@ export type Database = {
             foreignKeyName: "messages_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mutes: {
+        Row: {
+          muted_by: string | null
+          until: string
+          user_id: string
+        }
+        Insert: {
+          muted_by?: string | null
+          until: string
+          user_id: string
+        }
+        Update: {
+          muted_by?: string | null
+          until?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mutes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -127,6 +245,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_perm: { Args: { _perm: string; _uid: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -135,6 +254,7 @@ export type Database = {
         Returns: boolean
       }
       is_member: { Args: { _uid: string }; Returns: boolean }
+      is_muted: { Args: { _uid: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

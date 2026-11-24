@@ -62,7 +62,7 @@
 }
 
 :root {
-  --badge-admin: oklch(0.6 0.19 255);
+  --badge-admin: oklch(0.75 0.16 75);
   --badge-admin-foreground: oklch(0.98 0 0);
   --badge-mod: oklch(0.7 0.15 150);
   --badge-mod-foreground: oklch(0.15 0 0);
@@ -178,8 +178,25 @@
   &:hover { box-shadow: var(--glow); }
 }
 @keyframes drift {
-  0% { transform: scale(1.15) translate(0, 0) rotate(0deg); }
-  50% { transform: scale(1.25) translate(-3%, 2%) rotate(2deg); }
-  100% { transform: scale(1.15) translate(0, 0) rotate(0deg); }
+  0% { transform: scale(1.2) translate(0, 0) rotate(0deg); }
+  25% { transform: scale(1.35) translate(-6%, 4%) rotate(4deg); }
+  50% { transform: scale(1.25) translate(5%, -4%) rotate(-3deg); }
+  75% { transform: scale(1.4) translate(-3%, -5%) rotate(2deg); }
+  100% { transform: scale(1.2) translate(0, 0) rotate(0deg); }
 }
-@utility animate-drift { animation: drift 60s ease-in-out infinite; }
+@utility animate-drift { animation: drift 24s ease-in-out infinite; }
+@keyframes aurora { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@utility bg-aurora {
+  background: linear-gradient(120deg, var(--background), var(--muted), var(--accent), var(--background), var(--muted));
+  background-size: 400% 400%; animation: aurora 14s ease infinite;
+}
+@keyframes blob { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30vw,20vh) scale(1.4); } 66% { transform: translate(-10vw,40vh) scale(0.8); } }
+@utility animate-blob { animation: blob 18s ease-in-out infinite; }
+@keyframes stars { from { background-position: 0 0, 0 0; } to { background-position: 0 -1000px, 0 -600px; } }
+@utility bg-stars {
+  background-color: var(--background);
+  background-image: radial-gradient(1.5px 1.5px at 20px 30px, var(--foreground), transparent), radial-gradient(1px 1px at 80px 120px, var(--muted-foreground), transparent);
+  background-size: 160px 160px, 110px 110px; animation: stars 40s linear infinite;
+}
+@keyframes waves { 0%,100% { transform: translateX(0) skewY(-3deg); } 50% { transform: translateX(-25%) skewY(3deg); } }
+@utility animate-waves { animation: waves 10s ease-in-out infinite; }

@@ -1,0 +1,38 @@
+import { useEffect, useState } from "react";
+
+export type BgId = "drift" | "aurora" | "stars" | "blobs" | "waves" | "static";
+export const BACKGROUNDS: { id: BgId; label: string }[] = [
+  { id: "drift", label: "Marble drift" }, { id: "aurora", label: "Aurora" }, { id: "stars", label: "Starfield" },
+  { id: "blobs", label: "Lava blobs" }, { id: "waves", label: "Waves" }, { id: "static", label: "Still" },
+];
+export type Cloak = { title: string; icon: string };
+export const CLOAKS: { label: string; title: string; host: string }[] = [
+  { label: "Google Classroom", title: "Home", host: "classroom.google.com" },
+  { label: "Google Docs", title: "Google Docs", host: "docs.google.com" },
+  { label: "Google Drive", title: "My Drive - Google Drive", host: "drive.google.com" },
+  { label: "Desmos", title: "Desmos | Graphing Calculator", host: "desmos.com" },
+];
+const KEY = "astral-prefs";
+type Prefs = { bg: BgId; cloak: Cloak | null };
+const read = (): Prefs => { try { return { bg: "drift", cloak: null, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { bg: "drift", cloak: null }; } };
+
+export function applyCloak(c: Cloak | null) {
+  document.title = c?.title || "Astral";
+  let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+  if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+  link.href = c?.icon || "/favicon.ico";
+}
+
+export function usePrefs() {
+  const [prefs, setPrefs] = useState<Prefs>({ bg: "drift", cloak: null });
+  useEffect(() => {
+    const sync = () => { const p = read(); setPrefs(p); applyCloak(p.cloak); };
+    sync(); window.addEventListener("astral-prefs", sync);
+    return () => window.removeEventListener("astral-prefs", sync);
+  }, []);
+  const update = (patch: Partial<Prefs>) => {
+    localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch }));
+    window.dispatchEvent(new Event("astral-prefs"));
+  };
+  return [prefs, update] as const;
+}

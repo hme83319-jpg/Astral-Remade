@@ -36,6 +36,13 @@
       "when": 1795478621542,
       "tag": "0004_member_scoped_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795479083078,
+      "tag": "0005_custom_roles_bans_mutes",
+      "breakpoints": true
     }
   ]
 }

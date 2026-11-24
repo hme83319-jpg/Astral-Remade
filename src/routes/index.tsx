@@ -4,7 +4,9 @@ import {
   Home, BookOpen, Sparkles, Music, Monitor, MessageSquare, User, LayoutGrid, Settings,
   Search, ChevronLeft, ChevronRight, RotateCw, Gauge,
 } from "lucide-react";
-import bg from "@/assets/astral-bg.jpg";
+import { Background } from "@/components/Background";
+import { SettingsView } from "@/components/SettingsView";
+import { usePrefs } from "@/lib/prefs";
 import { ChatView } from "@/components/ChatView";
 import { AccountView } from "@/components/AccountView";
 
@@ -47,6 +49,7 @@ function Index() {
   const [mode, setMode] = useState("VanillaPXY");
   const [q, setQ] = useState("");
   const [tip, setTip] = useState(0);
+  const [prefs] = usePrefs();
   useEffect(() => {
     const i = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 5000);
     return () => clearInterval(i);
@@ -66,7 +69,7 @@ function Index() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background font-sans text-foreground">
-      <img src={bg} alt="" width={1920} height={1088} className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-70 animate-drift" />
+      <Background id={prefs.bg} />
       <div className="relative flex min-h-screen gap-2 p-2">
         <aside className="glass sticky top-2 flex h-[calc(100vh-1rem)] w-48 shrink-0 flex-col rounded-xl p-3">
           <h1 className="mb-4 px-2 text-lg font-semibold">Astral</h1>
@@ -119,6 +122,8 @@ function Index() {
             </div>
           ) : tab === "Chat" ? (
             <ChatView />
+          ) : tab === "Settings" ? (
+            <SettingsView />
           ) : tab === "Account" ? (
             <AccountView />
           ) : (
