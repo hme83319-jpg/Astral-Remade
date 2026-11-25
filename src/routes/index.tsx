@@ -41,7 +41,7 @@ function openQuery(q: string) {
   const t = q.trim();
   if (!t) return;
   const url = /^https?:\/\//.test(t) ? t : /\.[a-z]{2,}/i.test(t) && !t.includes(" ") ? `https://${t}` : `https://www.google.com/search?q=${encodeURIComponent(t)}`;
-  window.open(url, "_blank", "noopener");
+  window.location.href = url;
 }
 
 function Index() {
@@ -69,7 +69,7 @@ function Index() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background font-sans text-foreground">
-      <Background id={prefs.bg} />
+      <Background id={prefs.bg} hue={prefs.hue} />
       <div className="relative flex min-h-screen gap-2 p-2">
         <aside className="glass sticky top-2 flex h-[calc(100vh-1rem)] w-48 shrink-0 flex-col rounded-xl p-3">
           <h1 className="mb-4 px-2 text-lg font-semibold">Astral</h1>
@@ -110,7 +110,7 @@ function Index() {
               </section>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {APPS.map(([name, host]) => (
-                  <a key={name} href={`https://${host}`} target="_blank" rel="noopener noreferrer"
+                  <a key={name} href={`https://${host}`} 
                     className="glass-strong hover-glow flex flex-col items-center gap-2 rounded-xl p-4 transition-transform duration-200 hover:scale-105">
                     <img src={`https://www.google.com/s2/favicons?domain=${host}&sz=128`} alt="" className="h-8 w-8 rounded-md" loading="lazy" />
                     <span className="text-xs font-semibold">{name}</span>

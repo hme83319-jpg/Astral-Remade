@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-export type BgId = "drift" | "aurora" | "stars" | "blobs" | "waves" | "static";
+export type BgId = "drift" | "aurora" | "stars" | "blobs" | "waves" | "glow" | "static";
 export const BACKGROUNDS: { id: BgId; label: string }[] = [
-  { id: "drift", label: "Marble drift" }, { id: "aurora", label: "Aurora" }, { id: "stars", label: "Starfield" },
+  { id: "glow", label: "Glow waves" }, { id: "drift", label: "Marble drift" }, { id: "aurora", label: "Aurora" }, { id: "stars", label: "Starfield" },
   { id: "blobs", label: "Lava blobs" }, { id: "waves", label: "Waves" }, { id: "static", label: "Still" },
 ];
 export type Cloak = { title: string; icon: string };
@@ -13,8 +13,9 @@ export const CLOAKS: { label: string; title: string; host: string }[] = [
   { label: "Desmos", title: "Desmos | Graphing Calculator", host: "desmos.com" },
 ];
 const KEY = "astral-prefs";
-type Prefs = { bg: BgId; cloak: Cloak | null };
-const read = (): Prefs => { try { return { bg: "drift", cloak: null, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { bg: "drift", cloak: null }; } };
+type Prefs = { bg: BgId; cloak: Cloak | null; hue: number };
+export const HUES = [{ label: "Wine", hue: 350 }, { label: "Purple", hue: 300 }, { label: "Blue", hue: 255 }, { label: "Teal", hue: 190 }, { label: "Green", hue: 145 }, { label: "Orange", hue: 50 }];
+const read = (): Prefs => { try { return { bg: "glow", cloak: null, hue: 350, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { bg: "glow", cloak: null, hue: 350 }; } };
 
 export function applyCloak(c: Cloak | null) {
   document.title = c?.title || "Astral";
@@ -24,7 +25,7 @@ export function applyCloak(c: Cloak | null) {
 }
 
 export function usePrefs() {
-  const [prefs, setPrefs] = useState<Prefs>({ bg: "drift", cloak: null });
+  const [prefs, setPrefs] = useState<Prefs>({ bg: "glow", cloak: null, hue: 350 });
   useEffect(() => {
     const sync = () => { const p = read(); setPrefs(p); applyCloak(p.cloak); };
     sync(); window.addEventListener("astral-prefs", sync);

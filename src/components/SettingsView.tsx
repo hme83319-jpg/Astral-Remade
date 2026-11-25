@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BACKGROUNDS, CLOAKS, usePrefs } from "@/lib/prefs";
+import { BACKGROUNDS, CLOAKS, HUES, usePrefs } from "@/lib/prefs";
 
 export function SettingsView() {
   const [prefs, update] = usePrefs();
@@ -33,6 +33,16 @@ export function SettingsView() {
           {BACKGROUNDS.map((b) => (
             <button key={b.id} className={btn(prefs.bg === b.id)} onClick={() => update({ bg: b.id })}>{b.label}</button>
           ))}
+        </div>
+        <h3 className="mt-5 text-sm font-semibold">Glow color</h3>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {HUES.map((h) => (
+            <button key={h.hue} title={h.label} aria-label={h.label} onClick={() => update({ hue: h.hue, bg: "glow" })}
+              className={`h-8 w-8 rounded-full border-2 ${prefs.hue === h.hue ? "border-foreground" : "border-glass-border"}`}
+              style={{ background: `oklch(0.55 0.16 ${h.hue})` }} />
+          ))}
+          <input type="range" min={0} max={360} value={prefs.hue} aria-label="Custom color"
+            onChange={(e) => update({ hue: Number(e.target.value), bg: "glow" })} className="ml-2 flex-1" />
         </div>
       </section>
     </div>

@@ -200,3 +200,5 @@
 }
 @keyframes waves { 0%,100% { transform: translateX(0) skewY(-3deg); } 50% { transform: translateX(-25%) skewY(3deg); } }
 @utility animate-waves { animation: waves 10s ease-in-out infinite; }
+@keyframes glow-wave { 0%,100% { transform: translateX(0) translateY(0) rotate(-4deg); } 50% { transform: translateX(20%) translateY(-8%) rotate(4deg); } }
+@utility animate-glow-wave { animation: glow-wave 14s ease-in-out infinite; }
