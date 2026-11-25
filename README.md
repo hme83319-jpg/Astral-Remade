@@ -1,4 +1,4 @@
-# I-ready.login.K-12Education.Astral-Elearning
+# Astral
 
 Implement exactly the screenshot and nothing else
 
