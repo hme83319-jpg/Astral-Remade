@@ -97,6 +97,32 @@ export type Database = {
         }
         Relationships: []
       }
+      inventory: {
+        Row: {
+          created_at: string
+          item_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          item_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_roles: {
         Row: {
           role_id: string
@@ -240,11 +266,121 @@ export type Database = {
         }
         Relationships: []
       }
+      wallets: {
+        Row: {
+          coins: number
+          cursor_fx: string | null
+          frame_fx: string | null
+          last_claim: string | null
+          name_fx: string | null
+          streak: number
+          user_id: string
+        }
+        Insert: {
+          coins?: number
+          cursor_fx?: string | null
+          frame_fx?: string | null
+          last_claim?: string | null
+          name_fx?: string | null
+          streak?: number
+          user_id: string
+        }
+        Update: {
+          coins?: number
+          cursor_fx?: string | null
+          frame_fx?: string | null
+          last_claim?: string | null
+          name_fx?: string | null
+          streak?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      buy_item: {
+        Args: { _item: string }
+        Returns: {
+          coins: number
+          cursor_fx: string | null
+          frame_fx: string | null
+          last_claim: string | null
+          name_fx: string | null
+          streak: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      claim_daily: {
+        Args: never
+        Returns: {
+          coins: number
+          cursor_fx: string | null
+          frame_fx: string | null
+          last_claim: string | null
+          name_fx: string | null
+          streak: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      ensure_wallet: {
+        Args: never
+        Returns: {
+          coins: number
+          cursor_fx: string | null
+          frame_fx: string | null
+          last_claim: string | null
+          name_fx: string | null
+          streak: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      equip_item: {
+        Args: { _item: string; _slot: string }
+        Returns: {
+          coins: number
+          cursor_fx: string | null
+          frame_fx: string | null
+          last_claim: string | null
+          name_fx: string | null
+          streak: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_perm: { Args: { _perm: string; _uid: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -255,6 +391,7 @@ export type Database = {
       }
       is_member: { Args: { _uid: string }; Returns: boolean }
       is_muted: { Args: { _uid: string }; Returns: boolean }
+      shop_price: { Args: { _item: string }; Returns: number }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

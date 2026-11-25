@@ -6,3 +6,7 @@
 
 - [x] Owner tag, channel add/edit, custom roles w/ permissions, ban/mute
 - [x] Settings tab: tab cloak + animated backgrounds
+- [x] Verify Settings & roles (browser-checked)
+- [x] AI chat tab (threads in browser storage)
+- [ ] Shop: coins (start 100), daily +50 streak, name glow/gradient, avatar frames, cursors (200-500)
+- [ ] Mobile compact mode: side toggle button slides sidebar out

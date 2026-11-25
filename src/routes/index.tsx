@@ -9,6 +9,7 @@ import { SettingsView } from "@/components/SettingsView";
 import { usePrefs } from "@/lib/prefs";
 import { ChatView } from "@/components/ChatView";
 import { AccountView } from "@/components/AccountView";
+import { AIView } from "@/components/AIView";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -122,6 +123,8 @@ function Index() {
             </div>
           ) : tab === "Chat" ? (
             <ChatView />
+          ) : tab === "AI" ? (
+            <AIView />
           ) : tab === "Settings" ? (
             <SettingsView />
           ) : tab === "Account" ? (

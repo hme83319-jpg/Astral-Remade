@@ -43,6 +43,13 @@
       "when": 1795479083078,
       "tag": "0005_custom_roles_bans_mutes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795565482631,
+      "tag": "0006_shop_coins_streaks",
+      "breakpoints": true
     }
   ]
 }
