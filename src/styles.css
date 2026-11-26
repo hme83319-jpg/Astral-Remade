@@ -202,3 +202,15 @@
 @utility animate-waves { animation: waves 10s ease-in-out infinite; }
 @keyframes glow-wave { 0%,100% { transform: translateX(0) translateY(0) rotate(-4deg); } 50% { transform: translateX(20%) translateY(-8%) rotate(4deg); } }
 @utility animate-glow-wave { animation: glow-wave 14s ease-in-out infinite; }
+@keyframes fx-pan { to { background-position: 200% center; } }
+.fx-name-cyan { color: oklch(0.85 0.14 200); text-shadow: 0 0 8px oklch(0.8 0.15 200); }
+.fx-name-gold { color: oklch(0.88 0.15 85); text-shadow: 0 0 8px oklch(0.8 0.16 85); }
+.fx-name-sunset, .fx-name-aurora, .fx-name-rainbow { background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-pan 4s linear infinite; }
+.fx-name-sunset { background-image: linear-gradient(90deg, oklch(0.75 0.2 30), oklch(0.85 0.17 70), oklch(0.7 0.22 350), oklch(0.75 0.2 30)); }
+.fx-name-aurora { background-image: linear-gradient(90deg, oklch(0.8 0.17 160), oklch(0.75 0.15 230), oklch(0.7 0.2 300), oklch(0.8 0.17 160)); }
+.fx-name-rainbow { background-image: linear-gradient(90deg, oklch(0.7 0.22 25), oklch(0.85 0.17 90), oklch(0.8 0.18 150), oklch(0.7 0.17 250), oklch(0.7 0.22 320), oklch(0.7 0.22 25)); }
+.fx-frame-silver { box-shadow: 0 0 0 2px oklch(0.85 0 0); border-radius: 9999px; }
+.fx-frame-gold { box-shadow: 0 0 0 2px oklch(0.82 0.15 85), 0 0 10px oklch(0.8 0.16 85); border-radius: 9999px; }
+.fx-frame-neon { box-shadow: 0 0 0 2px oklch(0.8 0.2 320), 0 0 14px oklch(0.75 0.25 320); border-radius: 9999px; }
+@keyframes fx-flicker { 50% { box-shadow: 0 0 0 2px oklch(0.75 0.2 50), 0 0 18px oklch(0.65 0.24 30); } }
+.fx-frame-fire { box-shadow: 0 0 0 2px oklch(0.7 0.22 35), 0 0 10px oklch(0.7 0.22 45); border-radius: 9999px; animation: fx-flicker 1.2s ease-in-out infinite; }

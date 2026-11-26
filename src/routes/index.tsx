@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   Home, BookOpen, Sparkles, Music, Monitor, MessageSquare, User, LayoutGrid, Settings,
-  Search, ChevronLeft, ChevronRight, RotateCw, Gauge,
+  Search, ChevronLeft, ChevronRight, RotateCw, Gauge, ShoppingBag, Menu, X,
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { SettingsView } from "@/components/SettingsView";
@@ -10,6 +10,7 @@ import { usePrefs } from "@/lib/prefs";
 import { ChatView } from "@/components/ChatView";
 import { AccountView } from "@/components/AccountView";
 import { AIView } from "@/components/AIView";
+import { ShopView, useEquippedCursor } from "@/components/ShopView";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/")({
 const NAV = [
   { id: "Home", icon: Home }, { id: "Books", icon: BookOpen }, { id: "AI", icon: Sparkles },
   { id: "Music", icon: Music }, { id: "VMs", icon: Monitor }, { id: "Chat", icon: MessageSquare },
-  { id: "Account", icon: User }, { id: "Apps", icon: LayoutGrid }, { id: "Settings", icon: Settings },
+  { id: "Account", icon: User }, { id: "Shop", icon: ShoppingBag }, { id: "Apps", icon: LayoutGrid }, { id: "Settings", icon: Settings },
 ];
 const MODES = ["VanillaPXY", "UV", "SJ"];
 const APPS = [
@@ -51,6 +52,8 @@ function Index() {
   const [q, setQ] = useState("");
   const [tip, setTip] = useState(0);
   const [prefs] = usePrefs();
+  const [open, setOpen] = useState(false);
+  useEquippedCursor();
   useEffect(() => {
     const i = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 5000);
     return () => clearInterval(i);
@@ -71,12 +74,17 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background font-sans text-foreground">
       <Background id={prefs.bg} hue={prefs.hue} />
-      <div className="relative flex min-h-screen gap-2 p-2">
-        <aside className="glass sticky top-2 flex h-[calc(100vh-1rem)] w-48 shrink-0 flex-col rounded-xl p-3">
+      <div className="relative flex min-h-screen gap-2 p-2 pl-7 md:pl-2">
+        <button aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}
+          className="glass fixed left-0 top-1/2 z-50 -translate-y-1/2 rounded-r-xl px-1.5 py-4 md:hidden">
+          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        </button>
+        {open && <div className="fixed inset-0 z-30 bg-background/40 md:hidden" onClick={() => setOpen(false)} />}
+        <aside className={`glass fixed inset-y-2 left-2 z-40 flex w-48 shrink-0 flex-col rounded-xl p-3 transition-transform duration-300 md:sticky md:top-2 md:h-[calc(100vh-1rem)] md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-[calc(100%+1rem)]"}`}>
           <h1 className="mb-4 px-2 text-lg font-semibold">Astral</h1>
           <nav className="flex flex-col gap-0.5">
             {NAV.map(({ id, icon: Icon }) => (
-              <button key={id} onClick={() => setTab(id)}
+              <button key={id} onClick={() => { setTab(id); setOpen(false); }}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${tab === id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
                 <Icon className="h-4 w-4" />{id}
               </button>
@@ -85,7 +93,7 @@ function Index() {
           <div className="mt-auto"><Modes small /></div>
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col gap-6">
+        <main className="flex min-w-0 flex-1 flex-col gap-3 md:gap-6">
           <form onSubmit={submit} className="glass flex items-center gap-3 rounded-xl px-4 py-2 text-muted-foreground">
             <Search className="h-4 w-4" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
@@ -125,6 +133,8 @@ function Index() {
             <ChatView />
           ) : tab === "AI" ? (
             <AIView />
+          ) : tab === "Shop" ? (
+            <ShopView />
           ) : tab === "Settings" ? (
             <SettingsView />
           ) : tab === "Account" ? (

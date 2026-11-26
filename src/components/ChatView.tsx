@@ -1,3 +1,4 @@
+import { fxClass } from "@/lib/shop";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { Hash, LogOut, Trash2, Send, Plus, Pencil, Settings2, X, Lock } from "lucide-react";
@@ -108,6 +109,7 @@ function Workspace({ session }: { session: Session }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [avatars, setAvatars] = useState<Record<string, string | null>>({});
+  const [fx, setFx] = useState<Record<string, { name_fx: string | null; frame_fx: string | null }>>({});
   const [owners, setOwners] = useState<string[]>([]);
   const [croles, setCroles] = useState<CRole[]>([]);
   const [assign, setAssign] = useState<Record<string, string[]>>({});
@@ -122,17 +124,19 @@ function Workspace({ session }: { session: Session }) {
   const endRef = useRef<HTMLDivElement>(null);
 
   const loadPeople = async () => {
-    const [{ data: p }, { data: r }, { data: cr }, { data: mr }, { data: mu }, { data: bn }] = await Promise.all([
+    const [{ data: p }, { data: r }, { data: cr }, { data: mr }, { data: mu }, { data: bn }, { data: wl }] = await Promise.all([
       supabase.from("profiles").select("id, username, display_name, avatar_url"),
       supabase.from("user_roles").select("user_id, role").eq("role", "admin"),
       supabase.from("custom_roles").select("*").order("created_at"),
       supabase.from("member_roles").select("user_id, role_id"),
       supabase.from("mutes").select("user_id, until"),
       supabase.from("bans").select("user_id"),
+      supabase.from("wallets").select("user_id, name_fx, frame_fx"),
     ]);
     setNames(Object.fromEntries((p ?? []).map((x) => [x.id, x.display_name || x.username])));
     setAvatars(Object.fromEntries((p ?? []).map((x) => [x.id, x.avatar_url])));
     setOwners((r ?? []).map((x) => x.user_id));
+    setFx(Object.fromEntries(((wl ?? []) as { user_id: string; name_fx: string | null; frame_fx: string | null }[]).map((x) => [x.user_id, x])));
     setCroles(cr ?? []);
     const a: Record<string, string[]> = {};
     (mr ?? []).forEach((x) => { (a[x.user_id] ??= []).push(x.role_id); });
@@ -264,10 +268,10 @@ function Workspace({ session }: { session: Session }) {
             const r = topRole(m.user_id);
             return (
               <div key={m.id} className="group flex gap-3">
-                <Avatar path={avatars[m.user_id]} name={names[m.user_id] ?? "?"} />
+                <div className={`h-8 w-8 shrink-0 ${fxClass(fx[m.user_id]?.frame_fx)}`}><Avatar path={avatars[m.user_id]} name={names[m.user_id] ?? "?"} /></div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="font-semibold" style={r ? { color: r.color } : undefined}>{names[m.user_id] ?? "unknown"}</span>
+                    <span className={`font-semibold ${fxClass(fx[m.user_id]?.name_fx)}`} style={r && !fx[m.user_id]?.name_fx ? { color: r.color } : undefined}>{names[m.user_id] ?? "unknown"}</span>
                     {owners.includes(m.user_id) ? <Tag label="Owner" /> : r && <Tag label={r.name} color={r.color} />}
                     <span className="text-muted-foreground">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                   </div>
@@ -301,7 +305,7 @@ function Workspace({ session }: { session: Session }) {
             <div key={uid} className="rounded-lg px-2 py-1.5 text-sm">
               <button disabled={!anyMod || !target} onClick={() => setMenu(menu === uid ? null : uid)} className="flex w-full items-center gap-2 text-left">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${online.includes(uid) ? "bg-status-online" : "bg-muted"}`} />
-                <Avatar path={avatars[uid]} name={names[uid] ?? "?"} className="h-6 w-6 text-[10px]" />
+                <div className={`h-6 w-6 shrink-0 ${fxClass(fx[uid]?.frame_fx)}`}><Avatar path={avatars[uid]} name={names[uid] ?? "?"} className="h-6 w-6 text-[10px]" /></div>
                 <span className={`truncate ${online.includes(uid) ? "" : "text-muted-foreground"} ${bans.includes(uid) ? "line-through" : ""}`} style={r ? { color: r.color } : undefined}>{names[uid]}</span>
                 {owners.includes(uid) ? <Tag label="Owner" /> : r && <Tag label={r.name} color={r.color} />}
               </button>
