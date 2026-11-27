@@ -11,3 +11,6 @@
 - [x] Shop: coins (start 100), daily +50 streak, name glow/gradient, avatar frames, cursors (200-500)
 - [x] Mobile compact mode: side toggle button slides sidebar out
 - [x] AI: send screenshots
+
+- [ ] Mobile bottom tabs, Discord-style chat, glow waves default
+- [ ] Find and fix bugs (errors in console/build)

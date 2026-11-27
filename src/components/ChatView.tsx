@@ -1,7 +1,7 @@
 import { fxClass } from "@/lib/shop";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Hash, LogOut, Trash2, Send, Plus, Pencil, Settings2, X, Lock } from "lucide-react";
+import { Hash, LogOut, Trash2, Send, Plus, Pencil, Settings2, X, Lock, Menu, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Avatar } from "@/components/Avatar";
@@ -121,6 +121,8 @@ function Workspace({ session }: { session: Session }) {
   const [err, setErr] = useState<string | null>(null);
   const [panel, setPanel] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
+  const [showCh, setShowCh] = useState(false);
+  const [showMem, setShowMem] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const loadPeople = async () => {
@@ -231,78 +233,109 @@ function Workspace({ session }: { session: Session }) {
 
   const smallBtn = "rounded border border-glass-border px-2 py-1 text-[11px] hover:bg-accent";
 
+  const pick = (id: string) => { setActive(id); setShowCh(false); };
+  const day = (d: string) => new Date(d).toDateString();
+  const drawer = (on: boolean, side: "l" | "r") => `${on ? "translate-x-0" : side === "l" ? "-translate-x-full" : "translate-x-full"} absolute inset-y-0 ${side === "l" ? "left-0" : "right-0"} z-30 transition-transform duration-200 md:static md:translate-x-0`;
+
   return (
-    <div className="glass-strong relative flex h-[calc(100vh-6rem)] overflow-hidden rounded-2xl">
+    <div className="glass-strong relative flex h-[calc(100dvh-7rem)] overflow-hidden rounded-2xl md:h-[calc(100vh-6rem)]">
       {panel && isOwner && <RolesPanel roles={croles} onClose={() => setPanel(false)} reload={loadPeople} />}
-      <aside className="flex w-48 flex-col border-r border-glass-border p-3">
-        <div className="mb-2 flex items-center justify-between px-2">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Channels</p>
-          <div className="flex gap-1 text-muted-foreground">
-            {isOwner && <button title="Manage roles" onClick={() => setPanel(true)} className="hover:text-foreground"><Settings2 className="h-3.5 w-3.5" /></button>}
-            {can("perm_manage_channels") && <button title="Add channel" onClick={addChannel} className="hover:text-foreground"><Plus className="h-3.5 w-3.5" /></button>}
+      {(showCh || showMem) && <div className="absolute inset-0 z-20 bg-background/60 md:hidden" onClick={() => { setShowCh(false); setShowMem(false); }} />}
+      <aside className={`${drawer(showCh, "l")} flex w-60 shrink-0 flex-col border-r border-glass-border bg-background/95 md:w-56 md:bg-background/30`}>
+        <div className="flex h-12 items-center border-b border-glass-border px-4 font-semibold">Astral</div>
+        <div className="flex-1 overflow-y-auto p-2">
+          <div className="mb-1 mt-2 flex items-center justify-between px-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Text channels</p>
+            <div className="flex gap-2 text-muted-foreground">
+              {isOwner && <button title="Manage roles" onClick={() => setPanel(true)} className="hover:text-foreground"><Settings2 className="h-4 w-4" /></button>}
+              {can("perm_manage_channels") && <button title="Add channel" onClick={addChannel} className="hover:text-foreground"><Plus className="h-4 w-4" /></button>}
+            </div>
           </div>
+          {channels.map((c) => (
+            <div key={c.id} className={`group flex items-center gap-2 rounded-md px-2 py-2 text-[15px] transition-colors md:py-1.5 md:text-sm ${active === c.id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"}`}>
+              <button onClick={() => pick(c.id)} className="flex min-w-0 flex-1 items-center gap-2">
+                {c.admin_only_post ? <Lock className="h-4 w-4 shrink-0" /> : <Hash className="h-4 w-4 shrink-0" />}<span className="truncate">{c.name}</span>
+              </button>
+              {can("perm_manage_channels") && <>
+                <button title={c.admin_only_post ? "Unlock posting" : "Lock posting"} onClick={() => toggleLock(c)} className="md:opacity-0 md:group-hover:opacity-100"><Lock className="h-3.5 w-3.5" /></button>
+                <button title="Edit channel" onClick={() => editChannel(c)} className="md:opacity-0 md:group-hover:opacity-100"><Pencil className="h-3.5 w-3.5" /></button>
+              </>}
+            </div>
+          ))}
         </div>
-        {channels.map((c) => (
-          <div key={c.id} className={`group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors ${active === c.id ? "bg-accent" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
-            <button onClick={() => setActive(c.id)} className="flex min-w-0 flex-1 items-center gap-2">
-              {c.admin_only_post ? <Lock className="h-3.5 w-3.5" /> : <Hash className="h-3.5 w-3.5" />}<span className="truncate">{c.name}</span>
-            </button>
-            {can("perm_manage_channels") && <>
-              <button title={c.admin_only_post ? "Unlock posting" : "Lock posting"} onClick={() => toggleLock(c)} className="opacity-0 group-hover:opacity-100"><Lock className="h-3 w-3" /></button>
-              <button title="Edit channel" onClick={() => editChannel(c)} className="opacity-0 group-hover:opacity-100"><Pencil className="h-3 w-3" /></button>
-            </>}
+        <div className="flex items-center gap-2 border-t border-glass-border bg-background/40 px-2 py-2">
+          <div className={`relative h-8 w-8 shrink-0 ${fxClass(fx[me]?.frame_fx)}`}>
+            <Avatar path={avatars[me]} name={names[me] ?? "?"} />
+            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-status-online" />
           </div>
-        ))}
-        <div className="mt-auto flex items-center justify-between rounded-lg bg-muted/50 px-2 py-2 text-xs">
-          <span className="truncate">@{names[me] ?? "…"}</span>
-          <button title="Sign out" onClick={() => supabase.auth.signOut()} className="text-muted-foreground hover:text-foreground"><LogOut className="h-3.5 w-3.5" /></button>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className={`truncate text-sm font-semibold ${fxClass(fx[me]?.name_fx)}`}>{names[me] ?? "…"}</p>
+            <p className="text-[11px] text-muted-foreground">Online</p>
+          </div>
+          <button title="Sign out" onClick={() => supabase.auth.signOut()} className="p-1 text-muted-foreground hover:text-foreground"><LogOut className="h-4 w-4" /></button>
         </div>
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-2 border-b border-glass-border px-4 py-3 text-sm font-semibold">
-          <Hash className="h-4 w-4 text-muted-foreground" />{channel?.name}
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-glass-border px-3 font-semibold">
+          <button aria-label="Channels" onClick={() => setShowCh(true)} className="rounded-md p-1 text-muted-foreground hover:bg-accent md:hidden"><Menu className="h-5 w-5" /></button>
+          <Hash className="h-5 w-5 text-muted-foreground" /><span className="truncate">{channel?.name}</span>
+          <button aria-label="Members" onClick={() => setShowMem(true)} className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-accent lg:hidden"><Users className="h-5 w-5" /></button>
         </header>
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">
-          {messages.map((m) => {
+        <div className="flex-1 overflow-y-auto py-3">
+          {channel && <div className="px-4 pb-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent"><Hash className="h-8 w-8" /></div>
+            <h3 className="mt-2 text-2xl font-bold">Welcome to #{channel.name}!</h3>
+            <p className="text-sm text-muted-foreground">This is the start of the #{channel.name} channel.</p>
+          </div>}
+          {messages.map((m, i) => {
             const r = topRole(m.user_id);
+            const prev = messages[i - 1];
+            const newDay = !prev || day(prev.created_at) !== day(m.created_at);
+            const grouped = !newDay && prev?.user_id === m.user_id && new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < 5 * 60000;
+            const time = new Date(m.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
             return (
-              <div key={m.id} className="group flex gap-3">
-                <div className={`h-8 w-8 shrink-0 ${fxClass(fx[m.user_id]?.frame_fx)}`}><Avatar path={avatars[m.user_id]} name={names[m.user_id] ?? "?"} /></div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className={`font-semibold ${fxClass(fx[m.user_id]?.name_fx)}`} style={r && !fx[m.user_id]?.name_fx ? { color: r.color } : undefined}>{names[m.user_id] ?? "unknown"}</span>
-                    {owners.includes(m.user_id) ? <Tag label="Owner" /> : r && <Tag label={r.name} color={r.color} />}
-                    <span className="text-muted-foreground">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+              <div key={m.id}>
+                {newDay && <div className="my-3 flex items-center gap-3 px-4 text-[11px] font-semibold text-muted-foreground"><div className="h-px flex-1 bg-glass-border" />{new Date(m.created_at).toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" })}<div className="h-px flex-1 bg-glass-border" /></div>}
+                <div className={`group relative flex gap-3 px-4 hover:bg-accent/40 ${grouped ? "py-0.5" : "mt-3 py-0.5"}`}>
+                  {grouped
+                    ? <span className="w-10 shrink-0 pt-1 text-right text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100">{time}</span>
+                    : <div className={`h-10 w-10 shrink-0 ${fxClass(fx[m.user_id]?.frame_fx)}`}><Avatar path={avatars[m.user_id]} name={names[m.user_id] ?? "?"} className="h-10 w-10" /></div>}
+                  <div className="min-w-0 flex-1">
+                    {!grouped && <div className="flex flex-wrap items-baseline gap-x-2">
+                      <span className={`font-semibold ${fxClass(fx[m.user_id]?.name_fx)}`} style={r && !fx[m.user_id]?.name_fx ? { color: r.color } : undefined}>{names[m.user_id] ?? "unknown"}</span>
+                      {owners.includes(m.user_id) ? <Tag label="Owner" /> : r && <Tag label={r.name} color={r.color} />}
+                      <span className="text-[11px] text-muted-foreground">{time}</span>
+                    </div>}
+                    <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">{m.content}</p>
                   </div>
-                  <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>
+                  {(m.user_id === me || can("perm_delete_messages")) && (
+                    <button title="Delete message" onClick={() => remove(m.id)} className="glass absolute -top-3 right-4 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
-                {(m.user_id === me || can("perm_delete_messages")) && (
-                  <button title="Delete message" onClick={() => remove(m.id)} className="opacity-0 transition-opacity group-hover:opacity-100 text-muted-foreground hover:text-destructive">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
               </div>
             );
           })}
           <div ref={endRef} />
         </div>
         {err && <p className="px-4 text-xs text-destructive">{err}</p>}
-        <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-xl border border-glass-border bg-glass-strong px-3 py-2">
+        <form onSubmit={send} className="m-3 mt-1 flex items-center gap-2 rounded-lg bg-muted/70 px-4 py-2.5">
           <input disabled={!canPost} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000}
             placeholder={muted ? `You're muted until ${new Date(mutes[me]!).toLocaleTimeString()}` : canPost ? `Message #${channel?.name ?? ""}` : "This channel is locked"}
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed" />
-          <button disabled={!canPost} className="text-muted-foreground hover:text-foreground disabled:opacity-40"><Send className="h-4 w-4" /></button>
+            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+          <button aria-label="Send" disabled={!canPost || !text.trim()} className="text-muted-foreground hover:text-foreground disabled:opacity-40"><Send className="h-5 w-5" /></button>
         </form>
       </section>
 
-      <aside className="w-56 overflow-y-auto border-l border-glass-border p-3">
-        <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Members — {online.length} online</p>
+      <aside className={`${drawer(showMem, "r").replace("md:static md:translate-x-0", "lg:static lg:translate-x-0")} w-60 shrink-0 overflow-y-auto border-l border-glass-border bg-background/95 p-3 lg:bg-background/30`}>
+        <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Members — {online.length} online</p>
         {people.map((uid) => {
           const r = topRole(uid);
           const target = uid !== me && !owners.includes(uid);
           return (
-            <div key={uid} className="rounded-lg px-2 py-1.5 text-sm">
+            <div key={uid} className="rounded-md px-2 py-1.5 text-sm hover:bg-accent/40">
               <button disabled={!anyMod || !target} onClick={() => setMenu(menu === uid ? null : uid)} className="flex w-full items-center gap-2 text-left">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${online.includes(uid) ? "bg-status-online" : "bg-muted"}`} />
                 <div className={`h-6 w-6 shrink-0 ${fxClass(fx[uid]?.frame_fx)}`}><Avatar path={avatars[uid]} name={names[uid] ?? "?"} className="h-6 w-6 text-[10px]" /></div>

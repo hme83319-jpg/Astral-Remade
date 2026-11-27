@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   Home, BookOpen, Sparkles, Music, Monitor, MessageSquare, User, LayoutGrid, Settings,
-  Search, ChevronLeft, ChevronRight, RotateCw, Gauge, ShoppingBag, Menu, X,
+  Search, ChevronLeft, ChevronRight, RotateCw, Gauge, ShoppingBag, Menu,
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { SettingsView } from "@/components/SettingsView";
@@ -31,6 +31,7 @@ const NAV = [
   { id: "Music", icon: Music }, { id: "VMs", icon: Monitor }, { id: "Chat", icon: MessageSquare },
   { id: "Account", icon: User }, { id: "Shop", icon: ShoppingBag }, { id: "Apps", icon: LayoutGrid }, { id: "Settings", icon: Settings },
 ];
+const MAIN = ["Home", "Chat", "AI", "Shop"];
 const MODES = ["VanillaPXY", "UV", "SJ"];
 const APPS = [
   ["Google", "google.com"], ["Wikipedia", "wikipedia.org"], ["Google Docs", "docs.google.com"],
@@ -79,17 +80,12 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background font-sans text-foreground">
       <Background id={prefs.bg} hue={prefs.hue} />
-      <div className="relative flex min-h-screen gap-2 p-2 pl-12 md:pl-2">
-        <button aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}
-          className="glass fixed left-2 top-1/2 z-50 -translate-y-1/2 rounded-xl px-2 py-4 md:hidden">
-          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
-        {open && <div className="fixed inset-0 z-30 bg-background/40 md:hidden" onClick={() => setOpen(false)} />}
-        <aside className={`glass fixed inset-y-2 left-2 z-40 flex w-48 shrink-0 flex-col rounded-xl p-3 transition-transform duration-300 md:sticky md:top-2 md:h-[calc(100vh-1rem)] md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-[calc(100%+1rem)]"}`}>
+      <div className="relative flex min-h-screen gap-2 p-2 pb-24 md:pb-2">
+        <aside className="glass sticky top-2 hidden h-[calc(100vh-1rem)] w-48 shrink-0 flex-col rounded-xl p-3 md:flex">
           <h1 className="mb-4 px-2 text-lg font-semibold">Astral</h1>
           <nav className="flex flex-col gap-0.5">
             {NAV.map(({ id, icon: Icon }) => (
-              <button key={id} onClick={() => { setTab(id); setOpen(false); }}
+              <button key={id} onClick={() => setTab(id)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${tab === id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
                 <Icon className="h-4 w-4" />{id}
               </button>
@@ -154,6 +150,32 @@ function Index() {
           )}
         </main>
       </div>
+      {open && (
+        <div className="fixed inset-0 z-40 bg-background/60 md:hidden" onClick={() => setOpen(false)}>
+          <div className="glass-strong absolute inset-x-2 bottom-20 rounded-2xl p-4" onClick={(e) => e.stopPropagation()}>
+            <div className="grid grid-cols-3 gap-2">
+              {NAV.filter((n) => !MAIN.includes(n.id)).map(({ id, icon: Icon }) => (
+                <button key={id} onClick={() => { setTab(id); setOpen(false); }}
+                  className={`flex flex-col items-center gap-1.5 rounded-xl py-3 text-xs ${tab === id ? "bg-accent text-foreground" : "text-muted-foreground"}`}>
+                  <Icon className="h-5 w-5" />{id}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex justify-center"><Modes small /></div>
+          </div>
+        </div>
+      )}
+      <nav aria-label="Tabs" className="glass-strong fixed inset-x-2 bottom-2 z-50 grid grid-cols-5 rounded-2xl px-1 py-1.5 md:hidden">
+        {[...NAV.filter((n) => MAIN.includes(n.id)), { id: "More", icon: Menu }].map(({ id, icon: Icon }) => {
+          const on = id === "More" ? open || !MAIN.includes(tab) : tab === id && !open;
+          return (
+            <button key={id} onClick={() => id === "More" ? setOpen(!open) : (setTab(id), setOpen(false))}
+              className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium ${on ? "bg-accent text-foreground" : "text-muted-foreground"}`}>
+              <Icon className="h-5 w-5" />{id}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

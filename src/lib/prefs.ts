@@ -27,6 +27,9 @@ export function applyCloak(c: Cloak | null) {
 export function usePrefs() {
   const [prefs, setPrefs] = useState<Prefs>({ bg: "glow", cloak: null, hue: 350 });
   useEffect(() => {
+    try { // one-time reset so everyone starts on Glow waves
+      if (localStorage.getItem("astral-bg-v2") !== "1") { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); localStorage.setItem(KEY, JSON.stringify({ ...o, bg: "glow" })); localStorage.setItem("astral-bg-v2", "1"); }
+    } catch { /* ignore */ }
     const sync = () => { const p = read(); setPrefs(p); applyCloak(p.cloak); };
     sync(); window.addEventListener("astral-prefs", sync);
     return () => window.removeEventListener("astral-prefs", sync);

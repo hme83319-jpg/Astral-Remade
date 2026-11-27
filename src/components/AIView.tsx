@@ -40,7 +40,7 @@ export function AIView() {
   if (!signedIn) return <div className="glass-strong mx-auto mt-10 w-full max-w-xl rounded-2xl p-10 text-center text-sm text-muted-foreground">Sign in on the Chat tab to use Astral AI.</div>;
   const thread = threads.find((t) => t.id === active) ?? threads[0]!;
   return (
-    <div className="flex h-[calc(100vh-5rem)] gap-2">
+    <div className="flex h-[calc(100dvh-7rem)] gap-2 md:h-[calc(100vh-5rem)]">
       <aside className="glass-strong hidden w-52 shrink-0 flex-col gap-1 rounded-2xl p-2 sm:flex">
         <button onClick={newChat} className="mb-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Plus className="h-4 w-4" />New chat</button>
         <div className="flex-1 space-y-0.5 overflow-y-auto">
