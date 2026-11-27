@@ -37,6 +37,11 @@ const APPS = [
   ["Google Drive", "drive.google.com"], ["Google Sheets", "sheets.google.com"], ["Google Slides", "slides.google.com"],
   ["Desmos", "desmos.com"], ["GeoGebra", "geogebra.org"], ["Wolfram Alpha", "wolframalpha.com"], ["GitHub", "github.com"],
 ];
+const ICONS: Record<string, string> = {
+  "docs.google.com": "https://ssl.gstatic.com/docs/doclist/images/mediatype/icon_1_document_x64.png",
+  "sheets.google.com": "https://ssl.gstatic.com/docs/doclist/images/mediatype/icon_1_spreadsheet_x64.png",
+  "slides.google.com": "https://ssl.gstatic.com/docs/doclist/images/mediatype/icon_1_presentation_x64.png",
+};
 const TIPS = ["Tip: Join the discord server!", "Tip: Press Enter in the search bar to go.", "Tip: Pin your favorite apps."];
 
 function openQuery(q: string) {
@@ -61,7 +66,7 @@ function Index() {
   const submit = (e: FormEvent) => { e.preventDefault(); openQuery(q); };
 
   const Modes = ({ small }: { small?: boolean }) => (
-    <div className={`flex gap-1 rounded-lg bg-muted/60 p-1 ${small ? "text-[10px]" : "text-xs"}`}>
+    <div className={`flex max-w-full flex-wrap justify-center gap-1 self-center rounded-lg bg-muted/60 p-1 ${small ? "text-[10px]" : "text-xs"}`}>
       {MODES.map((m) => (
         <button key={m} type="button" onClick={() => setMode(m)}
           className={`rounded-md px-2.5 py-1 transition-colors ${mode === m ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
@@ -74,9 +79,9 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background font-sans text-foreground">
       <Background id={prefs.bg} hue={prefs.hue} />
-      <div className="relative flex min-h-screen gap-2 p-2 pl-7 md:pl-2">
+      <div className="relative flex min-h-screen gap-2 p-2 pl-12 md:pl-2">
         <button aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}
-          className="glass fixed left-0 top-1/2 z-50 -translate-y-1/2 rounded-r-xl px-1.5 py-4 md:hidden">
+          className="glass fixed left-2 top-1/2 z-50 -translate-y-1/2 rounded-xl px-2 py-4 md:hidden">
           {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
         {open && <div className="fixed inset-0 z-30 bg-background/40 md:hidden" onClick={() => setOpen(false)} />}
@@ -94,7 +99,7 @@ function Index() {
         </aside>
 
         <main className="flex min-w-0 flex-1 flex-col gap-3 md:gap-6">
-          <form onSubmit={submit} className="glass flex items-center gap-3 rounded-xl px-4 py-2 text-muted-foreground">
+          <form onSubmit={submit} className="glass hidden items-center md:flex gap-3 rounded-xl px-4 py-2 text-muted-foreground">
             <Search className="h-4 w-4" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
               className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground" />
@@ -110,10 +115,12 @@ function Index() {
               <section className="glass-strong rounded-2xl px-6 py-8 text-center">
                 <h2 className="text-3xl font-bold">Astral</h2>
                 <p className="mt-1 text-xs text-muted-foreground">Made by @hme83319-jpg</p>
-                <form onSubmit={submit} className="mt-6 flex items-center gap-3 rounded-xl border border-glass-border bg-glass-strong px-4 py-2">
-                  <Search className="h-4 w-4 text-muted-foreground" />
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
-                    className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+                <form onSubmit={submit} className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 rounded-xl border border-glass-border bg-glass-strong px-4 py-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
+                      className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+                  </div>
                   <Modes />
                 </form>
               </section>
@@ -121,7 +128,7 @@ function Index() {
                 {APPS.map(([name, host]) => (
                   <a key={name} href={`https://${host}`} 
                     className="glass-strong hover-glow flex flex-col items-center gap-2 rounded-xl p-4 transition-transform duration-200 hover:scale-105">
-                    <img src={`https://www.google.com/s2/favicons?domain=${host}&sz=128`} alt="" className="h-8 w-8 rounded-md" loading="lazy" />
+                    <img src={(host && ICONS[host]) || `https://www.google.com/s2/favicons?domain=${host}&sz=128`} alt="" className="h-8 w-8 rounded-md" loading="lazy" />
                     <span className="text-xs font-semibold">{name}</span>
                     <span className="text-[10px] text-muted-foreground">{host}</span>
                   </a>
