@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Background } from "@/components/Background";
 import { SettingsView } from "@/components/SettingsView";
-import { usePrefs } from "@/lib/prefs";
+import { ENGINES, usePrefs } from "@/lib/prefs";
 import { ChatView } from "@/components/ChatView";
 import { AccountView } from "@/components/AccountView";
 import { AIView } from "@/components/AIView";
@@ -41,15 +41,17 @@ const APPS = [
 const ICONS: Record<string, string> = {
   "docs.google.com": "https://ssl.gstatic.com/docs/doclist/images/mediatype/icon_1_document_x64.png",
   "sheets.google.com": "https://ssl.gstatic.com/docs/doclist/images/mediatype/icon_1_spreadsheet_x64.png",
+  "drive.google.com": "https://ssl.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png",
+  "geogebra.org": "https://upload.wikimedia.org/wikipedia/commons/5/57/Geogebra.svg",
   "slides.google.com": "https://ssl.gstatic.com/docs/doclist/images/mediatype/icon_1_presentation_x64.png",
 };
 const TIPS = ["Tip: Join the discord server!", "Tip: Press Enter in the search bar to go.", "Tip: Pin your favorite apps."];
 
-function openQuery(q: string) {
+function toUrl(q: string, engine: string) {
   const t = q.trim();
-  if (!t) return;
-  const url = /^https?:\/\//.test(t) ? t : /\.[a-z]{2,}/i.test(t) && !t.includes(" ") ? `https://${t}` : `https://www.google.com/search?q=${encodeURIComponent(t)}`;
-  window.location.href = url;
+  if (!t) return null;
+  const e = ENGINES.find((x) => x.id === engine) ?? ENGINES[0]!;
+  return /^https?:\/\//.test(t) ? t : /\.[a-z]{2,}/i.test(t) && !t.includes(" ") ? `https://${t}` : e.url(t);
 }
 
 function Index() {
@@ -64,7 +66,8 @@ function Index() {
     const i = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 5000);
     return () => clearInterval(i);
   }, []);
-  const submit = (e: FormEvent) => { e.preventDefault(); openQuery(q); };
+  const [page, setPage] = useState<string | null>(null);
+  const submit = (e: FormEvent) => { e.preventDefault(); const u = toUrl(q, prefs.engine); if (u) { setPage(u); setTab("Home"); } };
 
   const Modes = ({ small }: { small?: boolean }) => (
     <div className={`flex max-w-full flex-wrap justify-center gap-1 self-center rounded-lg bg-muted/60 p-1 ${small ? "text-[10px]" : "text-xs"}`}>
@@ -80,7 +83,7 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background font-sans text-foreground">
       <Background id={prefs.bg} hue={prefs.hue} />
-      <div className="relative flex min-h-screen gap-2 p-2 pb-24 md:pb-2">
+      <div className="relative flex min-h-screen gap-2 p-2 pb-28 md:pb-2">
         <aside className="glass sticky top-2 hidden h-[calc(100vh-1rem)] w-48 shrink-0 flex-col rounded-xl p-3 md:flex">
           <h1 className="mb-4 px-2 text-lg font-semibold">Astral</h1>
           <nav className="flex flex-col gap-0.5">
@@ -91,7 +94,7 @@ function Index() {
               </button>
             ))}
           </nav>
-          <div className="mt-auto"><Modes small /></div>
+          <div className="mt-auto flex flex-col gap-1"><span className="px-1 text-[10px] uppercase tracking-wider text-muted-foreground">Connection mode</span><Modes small /></div>
         </aside>
 
         <main className="flex min-w-0 flex-1 flex-col gap-3 md:gap-6">
@@ -100,13 +103,22 @@ function Index() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
               className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground" />
             <span className="text-[10px] font-semibold tracking-widest text-foreground">{mode.toUpperCase().replace("PXY", "|PXY")}</span>
-            <button type="button" onClick={() => setTab("Home")} className="hover:text-foreground"><Home className="h-4 w-4" /></button>
+            <button type="button" onClick={() => { setTab("Home"); setPage(null); }} className="hover:text-foreground"><Home className="h-4 w-4" /></button>
             <ChevronLeft className="h-4 w-4" /><ChevronRight className="h-4 w-4" />
             <button type="button" onClick={() => location.reload()} className="hover:text-foreground"><RotateCw className="h-4 w-4" /></button>
             <Gauge className="h-4 w-4" />
           </form>
 
-          {tab === "Home" ? (
+          {page && tab === "Home" ? (
+            <div className="glass-strong flex h-[calc(100dvh-8.5rem)] flex-col overflow-hidden rounded-2xl md:h-[calc(100vh-5.5rem)]">
+              <div className="flex items-center gap-2 border-b border-glass-border px-3 py-2 text-xs">
+                <button onClick={() => setPage(null)} className="flex items-center gap-1 rounded-lg px-2 py-1 hover:bg-accent"><ChevronLeft className="h-4 w-4" />Back</button>
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">{page}</span>
+                <a href={page} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg px-2 py-1 hover:bg-accent">Open in new tab</a>
+              </div>
+              <iframe title="Search results" src={page} className="w-full flex-1 bg-white" />
+            </div>
+          ) : tab === "Home" ? (
             <div className="mx-auto mt-10 w-full max-w-2xl space-y-3">
               <section className="glass-strong rounded-2xl px-6 py-8 text-center">
                 <h2 className="text-3xl font-bold">Astral</h2>
@@ -117,7 +129,7 @@ function Index() {
                     <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter address"
                       className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
                   </div>
-                  <Modes />
+                  <div className="flex flex-col items-center gap-1"><span className="text-[10px] uppercase tracking-wider text-muted-foreground">Connection mode</span><Modes /></div>
                 </form>
               </section>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -161,7 +173,7 @@ function Index() {
                 </button>
               ))}
             </div>
-            <div className="mt-3 flex justify-center"><Modes small /></div>
+            <div className="mt-3 flex flex-col items-center gap-1"><span className="text-[10px] uppercase tracking-wider text-muted-foreground">Connection mode</span><Modes small /></div>
           </div>
         </div>
       )}

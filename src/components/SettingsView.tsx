@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BACKGROUNDS, CLOAKS, HUES, usePrefs } from "@/lib/prefs";
+import { BACKGROUNDS, CLOAKS, ENGINES, HUES, usePrefs } from "@/lib/prefs";
 
 export function SettingsView() {
   const [prefs, update] = usePrefs();
@@ -9,6 +9,13 @@ export function SettingsView() {
   const input = "rounded-lg border border-glass-border bg-glass-strong px-3 py-2 text-sm outline-none placeholder:text-muted-foreground";
   return (
     <div className="mx-auto mt-6 w-full max-w-2xl space-y-4">
+      <section className="glass-strong rounded-2xl p-6">
+        <h2 className="text-lg font-semibold">Search engine</h2>
+        <p className="text-xs text-muted-foreground">Used when you search from the Astral search bar.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {ENGINES.map((e) => <button key={e.id} className={btn(prefs.engine === e.id)} onClick={() => update({ engine: e.id })}>{e.label}</button>)}
+        </div>
+      </section>
       <section className="glass-strong rounded-2xl p-6">
         <h2 className="text-lg font-semibold">Tab cloak</h2>
         <p className="text-xs text-muted-foreground">Change the tab's title and icon.</p>
