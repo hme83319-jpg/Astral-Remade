@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           banned_by?: string | null
           created_at?: string
@@ -47,6 +48,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           admin_only_post?: boolean
           created_at?: string
@@ -73,6 +75,7 @@ export type Database = {
           perm_mute: boolean
           perm_post_locked: boolean
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -103,6 +106,7 @@ export type Database = {
           item_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           item_id: string
@@ -128,6 +132,7 @@ export type Database = {
           role_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role_id: string
           user_id: string
@@ -161,6 +166,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           content: string
@@ -198,6 +204,7 @@ export type Database = {
           until: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           muted_by?: string | null
           until: string
@@ -228,6 +235,7 @@ export type Database = {
           id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           banner_url?: string | null
@@ -254,6 +262,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -276,6 +285,7 @@ export type Database = {
           streak: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           coins?: number
           cursor_fx?: string | null
@@ -328,7 +338,7 @@ export type Database = {
         }
       }
       claim_daily: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           coins: number
           cursor_fx: string | null
@@ -346,7 +356,7 @@ export type Database = {
         }
       }
       ensure_wallet: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           coins: number
           cursor_fx: string | null

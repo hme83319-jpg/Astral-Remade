@@ -57,6 +57,13 @@
       "when": 1796086563153,
       "tag": "0007_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796133202600,
+      "tag": "0008_banned_lose_powers",
+      "breakpoints": true
     }
   ]
 }
