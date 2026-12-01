@@ -40,7 +40,7 @@ export function AIView() {
   if (!signedIn) return <div className="glass-strong mx-auto mt-10 w-full max-w-xl rounded-2xl p-10 text-center text-sm text-muted-foreground">Sign in on the Chat tab to use Astral AI.</div>;
   const thread = threads.find((t) => t.id === active) ?? threads[0]!;
   return (
-    <div className="flex h-[calc(100dvh-7rem)] gap-2 md:h-[calc(100vh-5rem)]">
+    <div className="flex h-[calc(100dvh-8.5rem)] gap-2 md:h-[calc(100vh-5rem)]">
       <aside className="glass-strong hidden w-52 shrink-0 flex-col gap-1 rounded-2xl p-2 sm:flex">
         <button onClick={newChat} className="mb-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Plus className="h-4 w-4" />New chat</button>
         <div className="flex-1 space-y-0.5 overflow-y-auto">
@@ -52,7 +52,7 @@ export function AIView() {
           ))}
         </div>
       </aside>
-      <ChatWindow key={thread.id} thread={thread} onNew={newChat}
+      <ChatWindow key={thread.id} thread={thread} onNew={newChat} threads={threads} onPick={setActive} onDelete={remove}
         onSave={(messages) => update((p) => p.map((t) => t.id !== thread.id ? t : {
           ...t, messages, updatedAt: Date.now(),
           title: t.title === "New chat" ? (messages[0]?.parts.find((x) => x.type === "text") as { text?: string } | undefined)?.text?.slice(0, 40) || t.title : t.title,
@@ -61,7 +61,7 @@ export function AIView() {
   );
 }
 
-function ChatWindow({ thread, onSave, onNew }: { thread: Thread; onSave: (m: UIMessage[]) => void; onNew: () => void }) {
+function ChatWindow({ thread, onSave, onNew, threads, onPick, onDelete }: { thread: Thread; onSave: (m: UIMessage[]) => void; onNew: () => void; threads: Thread[]; onPick: (id: string) => void; onDelete: (id: string) => void }) {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<FileUIPart[]>([]);
   const [fileErr, setFileErr] = useState<string | null>(null);
@@ -95,7 +95,11 @@ function ChatWindow({ thread, onSave, onNew }: { thread: Thread; onSave: (m: UIM
     <section className="glass-strong flex min-w-0 flex-1 flex-col rounded-2xl">
       <header className="flex items-center gap-2 border-b border-glass-border px-4 py-3">
         <Bot className="h-5 w-5" /><span className="font-semibold">Astral AI</span>
-        <button onClick={onNew} className="ml-auto rounded-lg p-1.5 hover:bg-accent sm:hidden" aria-label="New chat"><Plus className="h-4 w-4" /></button>
+        <select aria-label="Chat history" value={thread.id} onChange={(e) => onPick(e.target.value)} className="ml-auto min-w-0 max-w-[45%] truncate rounded-lg border border-glass-border bg-glass px-2 py-1 text-xs sm:hidden">
+          {[...threads].sort((a, b) => b.updatedAt - a.updatedAt).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+        </select>
+        <button onClick={() => onDelete(thread.id)} className="shrink-0 rounded-lg p-1.5 hover:bg-accent sm:hidden" aria-label="Delete this chat"><Trash2 className="h-4 w-4" /></button>
+        <button onClick={onNew} className="shrink-0 rounded-lg p-1.5 hover:bg-accent sm:hidden" aria-label="New chat"><Plus className="h-4 w-4" /></button>
       </header>
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
         {!messages.length && <p className="mt-10 text-center text-sm text-muted-foreground">Ask me anything — homework help, ideas, code…</p>}
@@ -121,13 +125,13 @@ function ChatWindow({ thread, onSave, onNew }: { thread: Thread; onSave: (m: UIM
           {fileErr && <p className="text-xs text-destructive">{fileErr}</p>}
         </div>
       )}
-      <form onSubmit={submit} className="flex items-end gap-2 border-t border-glass-border p-3">
+      <form onSubmit={submit} className="flex min-w-0 items-end gap-2 border-t border-glass-border p-3">
         <input ref={picker} type="file" accept="image/*" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
         <button type="button" aria-label="Add screenshot" onClick={() => picker.current?.click()} className="rounded-xl bg-accent p-2.5"><ImagePlus className="h-4 w-4" /></button>
         <textarea ref={box} rows={1} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Message Astral AI (paste a screenshot too)"
           onPaste={(e) => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); addFiles(f); } }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-          className="max-h-40 flex-1 resize-none rounded-xl border border-glass-border bg-glass px-3 py-2 text-sm outline-none placeholder:text-muted-foreground" />
+          className="max-h-40 min-w-0 flex-1 resize-none rounded-xl border border-glass-border bg-glass px-3 py-2 text-sm outline-none placeholder:text-muted-foreground" />
         {busy ? <button type="button" onClick={stop} aria-label="Stop" className="rounded-xl bg-accent p-2.5"><Square className="h-4 w-4" /></button>
           : <button type="submit" aria-label="Send" className="rounded-xl bg-foreground p-2.5 text-background disabled:opacity-40" disabled={!input.trim() && !files.length}><Send className="h-4 w-4" /></button>}
       </form>
