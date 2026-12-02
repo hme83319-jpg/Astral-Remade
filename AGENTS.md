@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Chat permissions (posting in admin-only channels, deleting others' messages, granting roles) are enforced by database RLS via has_role(); UI checks are cosmetic only.
-- Games tab loads gn-math from jsDelivr first, then raw.githubusercontent.com: jsDelivr currently blocks the gn-math account.
+- Books tab (games catalog) keeps the name "Books" by user choice; it loads gn-math from jsDelivr first, then raw.githubusercontent.com: jsDelivr currently blocks the gn-math account.

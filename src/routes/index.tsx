@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  Home, Gamepad2, Sparkles, Music, Crown, MessageSquare, User, LayoutGrid, Settings,
+  Home, BookOpen, Sparkles, Music, Crown, MessageSquare, User, LayoutGrid, Settings,
   Search, ChevronLeft, ChevronRight, RotateCw, Gauge, ShoppingBag, Menu,
 } from "lucide-react";
 import { Background } from "@/components/Background";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/")({
 });
 
 const NAV = [
-  { id: "Home", icon: Home }, { id: "Games", icon: Gamepad2 }, { id: "AI", icon: Sparkles },
+  { id: "Home", icon: Home }, { id: "Books", icon: BookOpen }, { id: "AI", icon: Sparkles },
   { id: "Music", icon: Music }, { id: "Credits", icon: Crown }, { id: "Chat", icon: MessageSquare },
   { id: "Account", icon: User }, { id: "Shop", icon: ShoppingBag }, { id: "Apps", icon: LayoutGrid }, { id: "Settings", icon: Settings },
 ];
@@ -152,7 +152,7 @@ function Index() {
             <AIView />
           ) : tab === "Shop" ? (
             <ShopView />
-          ) : tab === "Games" ? (
+          ) : tab === "Books" ? (
             <GamesView />
           ) : tab === "Credits" ? (
             <CreditsView />
