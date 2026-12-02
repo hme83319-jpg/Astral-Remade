@@ -4,7 +4,7 @@ Implement exactly the screenshot and nothing else
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://i-ready-login-k-12education-astral-elearning.lovable.app
+**Live app**: https://education-astral.lovable.app
 
 ## Build with Lovable
 
