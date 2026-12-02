@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  Home, BookOpen, Sparkles, Music, Crown, MessageSquare, User, LayoutGrid, Settings,
+  Home, Gamepad2, Sparkles, Music, Crown, MessageSquare, User, LayoutGrid, Settings,
   Search, ChevronLeft, ChevronRight, RotateCw, Gauge, ShoppingBag, Menu,
 } from "lucide-react";
 import { Background } from "@/components/Background";
@@ -10,6 +10,7 @@ import { ENGINES, usePrefs } from "@/lib/prefs";
 import { ChatView } from "@/components/ChatView";
 import { AccountView } from "@/components/AccountView";
 import { AIView } from "@/components/AIView";
+import { GamesView } from "@/components/GamesView";
 import { ShopView, useEquippedCursor } from "@/components/ShopView";
 import { CreditsView } from "@/components/CreditsView";
 
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/")({
 });
 
 const NAV = [
-  { id: "Home", icon: Home }, { id: "Books", icon: BookOpen }, { id: "AI", icon: Sparkles },
+  { id: "Home", icon: Home }, { id: "Games", icon: Gamepad2 }, { id: "AI", icon: Sparkles },
   { id: "Music", icon: Music }, { id: "Credits", icon: Crown }, { id: "Chat", icon: MessageSquare },
   { id: "Account", icon: User }, { id: "Shop", icon: ShoppingBag }, { id: "Apps", icon: LayoutGrid }, { id: "Settings", icon: Settings },
 ];
@@ -151,6 +152,8 @@ function Index() {
             <AIView />
           ) : tab === "Shop" ? (
             <ShopView />
+          ) : tab === "Games" ? (
+            <GamesView />
           ) : tab === "Credits" ? (
             <CreditsView />
           ) : tab === "Settings" ? (
