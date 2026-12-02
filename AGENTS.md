@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 - Chat permissions (posting in admin-only channels, deleting others' messages, granting roles) are enforced by database RLS via has_role(); UI checks are cosmetic only.
 - Books tab (games catalog) keeps the name "Books" by user choice; it loads gn-math from jsDelivr first, then raw.githubusercontent.com: jsDelivr currently blocks the gn-math account.
+- Books favorites use device-local storage keyed by game ID, read after hydration; this preserves selections without changing account or database permissions.

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Maximize, Minimize, Search, Star, Loader2 } from "lucide-react";
+import { ArrowLeft, Maximize, Minimize, Search, Star, Heart, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type Raw = { id: number; name: string; cover: string; url: string; author?: string; featured?: boolean };
 type Game = Raw & { coverUrl: string; playUrl: string };
@@ -30,12 +31,26 @@ export function GamesView() {
   const [err, setErr] = useState("");
   const [q, setQ] = useState("");
   const [featured, setFeatured] = useState(false);
+  const [favorites, setFavorites] = useState<number[]>([]);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [playing, setPlaying] = useState<{ game: Game; src: string } | null>(null);
   const [loadingId, setLoadingId] = useState<number | null>(null);
   const [full, setFull] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => { loadGames().then(setGames).catch((e: Error) => setErr(e.message)); }, []);
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem("astral-books-favorites") ?? "[]");
+      if (Array.isArray(saved)) setFavorites(saved.filter((id): id is number => typeof id === "number" && Number.isInteger(id)));
+    } catch { /* keep an empty list if storage is unavailable */ }
+  }, []);
+  function toggleFavorite(id: number) {
+    const next = favorites.includes(id) ? favorites.filter((value) => value !== id) : [...favorites, id];
+    setFavorites(next);
+    try { localStorage.setItem("astral-books-favorites", JSON.stringify(next)); }
+    catch { /* favorites remain available for this visit */ }
+  }
   useEffect(() => {
     const h = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", h);
@@ -44,7 +59,8 @@ export function GamesView() {
   useEffect(() => () => { if (playing) URL.revokeObjectURL(playing.src); }, [playing]);
 
   const list = useMemo(() => (games ?? []).filter((g) =>
-    (!featured || g.featured === true) && g.name.toLowerCase().includes(q.trim().toLowerCase())), [games, q, featured]);
+    (!featured || g.featured === true) && (!favoritesOnly || favorites.includes(g.id)) && g.name.toLowerCase().includes(q.trim().toLowerCase()))
+    .sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id))), [games, q, featured, favorites, favoritesOnly]);
 
   async function launch(g: Game) {
     const internal = INTERNAL.some((p) => g.playUrl.startsWith(p));
@@ -96,6 +112,10 @@ export function GamesView() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search games" aria-label="Search games"
             className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground" />
         </div>
+        <Button variant="ghost" onClick={() => setFavoritesOnly(!favoritesOnly)} aria-pressed={favoritesOnly}
+          className={`shrink-0 ${favoritesOnly ? "bg-primary text-primary-foreground" : "bg-accent"}`}>
+          <Heart className={favoritesOnly ? "fill-current" : ""} />Favorites
+        </Button>
         <button onClick={() => setFeatured(!featured)} aria-pressed={featured}
           className={`flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium ${featured ? "bg-primary text-primary-foreground" : "bg-accent"}`}>
           <Star className="h-4 w-4" />Featured only
@@ -104,10 +124,12 @@ export function GamesView() {
       {err && <p className="glass rounded-lg p-3 text-center text-sm text-destructive">{err}</p>}
       {!games && !err && <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading games…</p>}
       {games && <p className="text-xs text-muted-foreground">{list.length} games</p>}
+      {games && list.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{favoritesOnly ? "No favorites match." : "No games match."}</p>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {list.map((g) => (
-          <button key={g.id} onClick={() => launch(g)} disabled={loadingId !== null}
-            className="glass-strong hover-glow group flex flex-col overflow-hidden rounded-xl text-left transition-transform duration-200 hover:scale-[1.03]">
+          <div key={g.id} className="glass-strong hover-glow group relative min-w-0 overflow-hidden rounded-xl transition-transform duration-200 hover:scale-[1.03]">
+          <Button variant="ghost" onClick={() => launch(g)} disabled={loadingId !== null} aria-label={`Play ${g.name}`}
+            className="h-auto w-full flex-col items-stretch gap-0 overflow-hidden p-0 text-left">
             <div className="relative aspect-square w-full bg-background/40">
               <img src={g.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover"
                 onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
@@ -117,7 +139,14 @@ export function GamesView() {
               <span className="truncate text-sm font-semibold">{g.name}</span>
               {g.author && <span className="w-fit max-w-full truncate rounded-full bg-accent px-2 py-0.5 text-[10px] text-muted-foreground">{g.author}</span>}
             </div>
-          </button>
+          </Button>
+          <Button variant="secondary" size="icon" onClick={() => toggleFavorite(g.id)} aria-pressed={favorites.includes(g.id)}
+            aria-label={`${favorites.includes(g.id) ? "Remove" : "Add"} ${g.name} ${favorites.includes(g.id) ? "from" : "to"} favorites`}
+            title={favorites.includes(g.id) ? "Remove favorite" : "Add favorite"}
+            className="absolute right-2 top-2 h-10 w-10 bg-background/90 text-foreground">
+            <Heart className={favorites.includes(g.id) ? "fill-current text-primary" : ""} />
+          </Button>
+          </div>
         ))}
       </div>
     </div>
