@@ -60,11 +60,16 @@ export function GamesView() {
   }
   function back() {
     if (document.fullscreenElement) void document.exitFullscreen();
+    setFull(false);
     setPlaying(null); // cleanup effect revokes the object URL
   }
   function toggleFull() {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void box.current?.requestFullscreen();
+    if (document.fullscreenElement) { void document.exitFullscreen(); return; }
+    if (full) { setFull(false); return; }
+    // iPhones can't fullscreen an element, so fall back to filling the screen.
+    const el = box.current;
+    if (el?.requestFullscreen) el.requestFullscreen().catch(() => setFull(true));
+    else setFull(true);
   }
 
   if (playing) return (
@@ -76,7 +81,8 @@ export function GamesView() {
           {full ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}{full ? "Exit fullscreen" : "Fullscreen"}
         </button>
       </div>
-      <div ref={box} className="min-h-0 flex-1 overflow-hidden rounded-xl bg-black">
+      <div ref={box} className={full && !document.fullscreenElement ? "fixed inset-0 z-[70] bg-black" : "min-h-0 flex-1 overflow-hidden rounded-xl bg-black"}>
+        {full && !document.fullscreenElement && <button onClick={toggleFull} className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg bg-background/80 px-3 py-1.5 text-sm"><Minimize className="h-4 w-4" />Exit fullscreen</button>}
         <iframe title={playing.game.name} src={playing.src} className="h-full w-full border-0" allow="fullscreen; autoplay; gamepad" allowFullScreen />
       </div>
     </div>
