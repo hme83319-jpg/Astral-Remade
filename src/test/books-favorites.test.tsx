@@ -26,7 +26,7 @@ describe("Books favorites", () => {
   it("filters favorites and removes them without launching a game", async () => {
     render(<GamesView />);
     fireEvent.click(await screen.findByRole("button", { name: "Add Beta to favorites" }));
-    fireEvent.click(screen.getByRole("button", { name: "Favorites", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Favorites$/ }));
     expect(screen.queryByRole("button", { name: "Play Alpha" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Play Beta" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove Beta from favorites" }));
