@@ -1,30 +1,48 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Clapperboard, ExternalLink, Maximize, Minimize, Play, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MOVIES, movieArtwork, movieEmbed, movieSource, type Movie } from "@/lib/movies";
+import { MOVIES, movieArtwork, movieEmbed, movieWatchUrl, type Movie } from "@/lib/movies";
 
 const ROWS = [
   { title: "Trending now", pick: (movie: Movie) => MOVIES.slice(0, 6).includes(movie) },
-  { title: "Noir & thrillers", pick: (movie: Movie) => movie.genres.some((genre) => ["Noir", "Thriller"].includes(genre)) },
-  { title: "Horror & sci-fi", pick: (movie: Movie) => movie.genres.some((genre) => ["Horror", "Sci-Fi"].includes(genre)) },
-  { title: "Comedy & silent classics", pick: (movie: Movie) => movie.genres.some((genre) => ["Comedy", "Silent"].includes(genre)) },
+  { title: "New releases", pick: (movie: Movie) => movie.year >= 2021 && movie.availability === "trailer" },
+  { title: "2000s & 2010s favorites", pick: (movie: Movie) => movie.year < 2021 && movie.availability === "trailer" },
+  { title: "Free full movies", pick: (movie: Movie) => movie.availability === "free" },
 ];
 
+function MovieArtwork({ movie, className }: { movie: Movie; className: string }) {
+  return (
+    <img
+      src={movieArtwork(movie)}
+      alt=""
+      loading="lazy"
+      onError={(event) => {
+        if (!event.currentTarget.src.includes("hqdefault")) {
+          event.currentTarget.src = movieArtwork(movie, "hqdefault");
+        }
+      }}
+      className={className}
+    />
+  );
+}
+
 function MovieCard({ movie, onPlay }: { movie: Movie; onPlay: (movie: Movie) => void }) {
+  const action = movie.availability === "free" ? "full movie" : "trailer";
   return (
     <button
       type="button"
       onClick={() => onPlay(movie)}
-      aria-label={`Play ${movie.title}`}
-      className="glass-strong hover-glow group w-36 shrink-0 snap-start overflow-hidden rounded-xl text-left transition-transform duration-200 hover:scale-[1.03] sm:w-44"
+      aria-label={`Watch ${movie.title} ${action}`}
+      className="glass-strong hover-glow group w-52 shrink-0 snap-start overflow-hidden rounded-xl text-left transition-transform duration-200 hover:scale-[1.03] sm:w-64"
     >
-      <div className="relative aspect-[2/3] overflow-hidden bg-muted">
-        <img
-          src={movieArtwork(movie)}
-          alt=""
-          loading="lazy"
+      <div className="relative aspect-video overflow-hidden bg-muted">
+        <MovieArtwork
+          movie={movie}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
+        <span className="absolute left-2 top-2 rounded-full bg-background/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-foreground backdrop-blur-sm">
+          {movie.availability === "free" ? "Full movie" : "Trailer"}
+        </span>
         <div className="absolute inset-0 flex items-end bg-gradient-to-t from-background/95 via-transparent to-transparent p-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <Play className="ml-0.5 h-4 w-4 fill-current" />
@@ -93,7 +111,7 @@ export function MoviesView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold"><Clapperboard className="h-6 w-6" />Movies</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Free public-domain classics, ready to watch.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Modern favorites from 2000–2026, official trailers, and free open movies.</p>
         </div>
         <label className="glass-strong flex min-w-0 items-center gap-2 rounded-xl px-3 py-2 sm:w-72">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -123,17 +141,22 @@ export function MoviesView() {
 
       {!browsing && (
         <section className="glass-strong relative min-h-[22rem] overflow-hidden rounded-2xl sm:min-h-[26rem]">
-          <img src={movieArtwork(featured)} alt="" className="absolute inset-0 h-full w-full object-cover object-center opacity-60" />
+          <MovieArtwork movie={featured} className="absolute inset-0 h-full w-full object-cover object-center opacity-60" />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
           <div className="relative flex min-h-[22rem] max-w-xl flex-col justify-end p-6 sm:min-h-[26rem] sm:p-10">
-            <span className="mb-3 w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Featured classic</span>
+            <span className="mb-3 w-fit rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Featured · {featured.year}</span>
             <h3 className="text-3xl font-bold tracking-tight sm:text-5xl">{featured.title}</h3>
             <p className="mt-3 text-sm text-muted-foreground">{featured.year} · {featured.duration} · {featured.genres.join(" / ")}</p>
             <p className="mt-3 line-clamp-3 max-w-lg text-sm leading-6 text-muted-foreground">{featured.description}</p>
-            <Button onClick={() => setSelected(featured)} size="lg" className="mt-6 w-fit gap-2">
-              <Play className="h-5 w-5 fill-current" />Play now
-            </Button>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Button onClick={() => setSelected(featured)} size="lg" className="w-fit gap-2">
+                <Play className="h-5 w-5 fill-current" />Watch trailer
+              </Button>
+              <Button asChild variant="secondary" size="lg" className="w-fit gap-2">
+                <a href={movieWatchUrl(featured)} target="_blank" rel="noopener noreferrer">Where to watch<ExternalLink className="h-4 w-4" /></a>
+              </Button>
+            </div>
           </div>
         </section>
       )}
@@ -142,7 +165,7 @@ export function MoviesView() {
         <section>
           <p className="mb-3 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "movie" : "movies"} found</p>
           {filtered.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {filtered.map((movie) => <MovieCard key={movie.id} movie={movie} onPlay={setSelected} />)}
             </div>
           ) : (
@@ -166,7 +189,7 @@ export function MoviesView() {
         })
       )}
 
-      <p className="text-center text-xs text-muted-foreground">Films and artwork are streamed from the Internet Archive.</p>
+      <p className="text-center text-xs text-muted-foreground">Official studio trailers with legal viewing links. Full movies are free open releases from Blender Studio.</p>
 
       {selected && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-background/90 p-0 backdrop-blur-md sm:p-6" role="dialog" aria-modal="true" aria-label={`${selected.title} player`}>
@@ -174,7 +197,7 @@ export function MoviesView() {
             <div className="flex min-w-0 items-center gap-3 border-b border-glass-border px-3 py-2 sm:px-4">
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-sm font-semibold sm:text-base">{selected.title}</h3>
-                <p className="text-xs text-muted-foreground">{selected.year} · {selected.duration}</p>
+                <p className="text-xs text-muted-foreground">{selected.year} · {selected.availability === "free" ? "Full movie" : "Official trailer"}</p>
               </div>
               <Button variant="ghost" size="icon" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}>
                 {fullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
@@ -184,10 +207,11 @@ export function MoviesView() {
             <div className="relative min-h-0 flex-1 bg-background">
               <iframe
                 key={selected.id}
-                title={`${selected.title} video player`}
+                title={`${selected.title} ${selected.availability === "free" ? "movie" : "trailer"} player`}
                 src={movieEmbed(selected)}
                 className="h-full min-h-[50vh] w-full border-0"
-                allow="autoplay; fullscreen"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
               {fullscreen && !document.fullscreenElement && (
@@ -196,8 +220,8 @@ export function MoviesView() {
             </div>
             <div className="flex flex-col gap-3 border-t border-glass-border p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="line-clamp-2 max-w-3xl text-xs leading-5 text-muted-foreground">{selected.description}</p>
-              <a href={movieSource(selected)} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
-                View on Internet Archive<ExternalLink className="h-3.5 w-3.5" />
+              <a href={movieWatchUrl(selected)} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+                {selected.availability === "free" ? "Watch on YouTube" : "Find where to watch"}<ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>
