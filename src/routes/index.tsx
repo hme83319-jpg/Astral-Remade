@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  Home, BookOpen, Sparkles, Music, Crown, MessageSquare, User, Clapperboard, Settings,
+  Home, BookOpen, Sparkles, Music, Crown, MessageSquare, User, Settings,
   Search, ChevronLeft, ChevronRight, RotateCw, Gauge, ShoppingBag, Menu,
 } from "lucide-react";
 import { Background } from "@/components/Background";
@@ -13,7 +13,6 @@ import { AIView } from "@/components/AIView";
 import { GamesView } from "@/components/GamesView";
 import { ShopView, useEquippedCursor } from "@/components/ShopView";
 import { CreditsView } from "@/components/CreditsView";
-import { MoviesView } from "@/components/MoviesView";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,7 +31,7 @@ export const Route = createFileRoute("/")({
 const NAV = [
   { id: "Home", icon: Home }, { id: "Books", icon: BookOpen }, { id: "AI", icon: Sparkles },
   { id: "Music", icon: Music }, { id: "Credits", icon: Crown }, { id: "Chat", icon: MessageSquare },
-  { id: "Account", icon: User }, { id: "Shop", icon: ShoppingBag }, { id: "Movies", icon: Clapperboard }, { id: "Settings", icon: Settings },
+  { id: "Account", icon: User }, { id: "Shop", icon: ShoppingBag }, { id: "Settings", icon: Settings },
 ];
 const MAIN = ["Home", "Chat", "AI", "Shop"];
 const MODES = ["VanillaPXY", "UV", "SJ"];
@@ -155,8 +154,6 @@ function Index() {
             <ShopView />
           ) : tab === "Books" ? (
             <GamesView />
-          ) : tab === "Movies" ? (
-            <MoviesView />
           ) : tab === "Credits" ? (
             <CreditsView />
           ) : tab === "Settings" ? (

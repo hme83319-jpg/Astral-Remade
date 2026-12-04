@@ -14,5 +14,5 @@
 
 - [ ] Mobile bottom tabs, Discord-style chat, glow waves default
 - [ ] Find and fix bugs (errors in console/build)
-- [x] Replace Apps with a legal Movies catalog and fullscreen player
+- [x] Movies tab removed at user request (they'll find another approach)
 - [x] Verify and save Books favorites
