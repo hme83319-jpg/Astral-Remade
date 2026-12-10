@@ -12,3 +12,4 @@
 - Books tab (games catalog) keeps the name "Books" by user choice; it loads gn-math from jsDelivr first, then raw.githubusercontent.com: jsDelivr currently blocks the gn-math account.
 - Books favorites use device-local storage keyed by game ID, read after hydration; this preserves selections without changing account or database permissions.
 - Chat role appearance is stored on custom_roles and rendered through RoleName CSS tokens; assigned roles override shop name effects, while database role permissions remain authoritative.
+- Chat member groups exclude bans and assign each member once (owner, first custom role in loaded order, then unassigned); shared grouping logic keeps counts and desktop/mobile lists consistent.

@@ -9,6 +9,7 @@ import { RoleName } from "@/components/RoleName";
 import { RoleAppearanceEditor } from "@/components/RoleAppearanceEditor";
 import { resolveNameAppearance, type RoleAppearance } from "@/lib/role-appearance";
 import { Button } from "@/components/ui/button";
+import { groupChatMembers } from "@/lib/chat-members";
 
 type Channel = { id: string; name: string; admin_only_post: boolean };
 type CRole = RoleAppearance & { id: string; name: string; perm_manage_channels: boolean; perm_delete_messages: boolean; perm_ban: boolean; perm_mute: boolean; perm_post_locked: boolean };
@@ -123,6 +124,7 @@ function Workspace({ session }: { session: Session }) {
   const [menu, setMenu] = useState<string | null>(null);
   const [showCh, setShowCh] = useState(false);
   const [showMem, setShowMem] = useState(false);
+  const [showBans, setShowBans] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const loadPeople = async () => {
@@ -154,6 +156,13 @@ function Workspace({ session }: { session: Session }) {
   };
 
   useEffect(() => { loadChannels(); loadPeople(); }, []);
+
+  useEffect(() => {
+    const refresh = () => { void loadPeople(); };
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [me]);
 
   useEffect(() => {
     if (!active) return;
@@ -230,7 +239,8 @@ function Workspace({ session }: { session: Session }) {
   };
   const mute = (uid: string, mins: number) => run(supabase.from("mutes").upsert({ user_id: uid, until: new Date(Date.now() + mins * 60000).toISOString(), muted_by: me }));
 
-  const people = useMemo(() => Object.keys(names).sort((a, b) => Number(online.includes(b)) - Number(online.includes(a))), [names, online]);
+  const memberGroups = useMemo(() => groupChatMembers(names, bans, owners, croles, assign, online), [names, bans, owners, croles, assign, online]);
+  const onlineCount = memberGroups.flatMap((group) => group.members).filter((id) => online.includes(id)).length;
   const anyMod = can("perm_ban") || can("perm_mute") || isOwner;
 
   if (banned) return <div className="glass-strong mx-auto mt-10 max-w-sm rounded-2xl p-6 text-center"><h2 className="text-lg font-semibold">You've been banned from chat.</h2>
@@ -333,16 +343,21 @@ function Workspace({ session }: { session: Session }) {
       </section>
 
       <aside className={`${drawer(showMem, "r").replace("md:static md:translate-x-0", "lg:static lg:translate-x-0")} w-60 shrink-0 overflow-y-auto border-l border-glass-border bg-background/95 p-3 lg:bg-background/30`}>
-        <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Members — {online.length} online</p>
-        {people.map((uid) => {
+        <div className="mb-2 flex items-center justify-between px-2">
+          <p className="text-[11px] font-semibold uppercase text-muted-foreground">Members — {onlineCount} online</p>
+          <Button variant="ghost" size="icon" aria-label="Close members" onClick={() => setShowMem(false)} className="h-7 w-7 lg:hidden"><X className="h-4 w-4" /></Button>
+        </div>
+        {memberGroups.map((group) => <section key={group.id} aria-label={`${group.name} members`} className="mb-4">
+          <h3 className="mb-1 px-2 text-[11px] font-semibold uppercase"><RoleName appearance={group.appearance}>{group.name}</RoleName><span className="text-muted-foreground"> — {group.members.length}</span></h3>
+        {group.members.map((uid) => {
           const target = uid !== me && !owners.includes(uid);
           return (
             <div key={uid} className="rounded-md px-2 py-1.5 text-sm hover:bg-accent/40">
-              <button disabled={!anyMod || !target} onClick={() => setMenu(menu === uid ? null : uid)} className="flex w-full items-center gap-2 text-left">
+              <Button variant="ghost" disabled={!anyMod || !target} onClick={() => setMenu(menu === uid ? null : uid)} className="flex h-auto w-full justify-start gap-2 p-0 text-left disabled:opacity-100">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${online.includes(uid) ? "bg-status-online" : "bg-muted"}`} />
                 <div className={`h-6 w-6 shrink-0 ${fxClass(fx[uid]?.frame_fx)}`}><Avatar path={avatars[uid]} name={names[uid] ?? "?"} className="h-6 w-6 text-[10px]" /></div>
-                {memberName(uid, `min-w-0 truncate ${online.includes(uid) ? "" : "text-muted-foreground"} ${bans.includes(uid) ? "line-through" : ""}`)}
-              </button>
+                {memberName(uid, `min-w-0 truncate ${online.includes(uid) ? "" : "text-muted-foreground"}`)}
+              </Button>
               {menu === uid && (
                 <div className="mt-2 space-y-2 rounded-lg bg-muted/50 p-2">
                   {isOwner && croles.length > 0 && <div className="space-y-1 text-xs">
@@ -364,7 +379,13 @@ function Workspace({ session }: { session: Session }) {
               )}
             </div>
           );
-        })}
+        })}</section>)}
+        {can("perm_ban") && bans.length > 0 && <div className="border-t border-glass-border pt-2">
+          <Button variant="ghost" size="sm" onClick={() => setShowBans(!showBans)} aria-expanded={showBans}>Manage bans ({bans.length})</Button>
+          {showBans && <div aria-label="Banned members" className="mt-2 space-y-2">
+            {bans.map((uid) => <div key={uid} className="flex items-center gap-2 px-2 text-xs"><span className="min-w-0 flex-1 truncate">{names[uid] ?? "Banned member"}</span><Button variant="outline" size="sm" onClick={() => run(supabase.from("bans").delete().eq("user_id", uid))}>Unban</Button></div>)}
+          </div>}
+        </div>}
       </aside>
     </div>
   );
