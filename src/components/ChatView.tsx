@@ -5,9 +5,13 @@ import { Hash, LogOut, Trash2, Send, Plus, Pencil, Settings2, X, Lock, Menu, Use
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Avatar } from "@/components/Avatar";
+import { RoleName } from "@/components/RoleName";
+import { RoleAppearanceEditor } from "@/components/RoleAppearanceEditor";
+import { resolveNameAppearance, type RoleAppearance } from "@/lib/role-appearance";
+import { Button } from "@/components/ui/button";
 
 type Channel = { id: string; name: string; admin_only_post: boolean };
-type CRole = { id: string; name: string; color: string; perm_manage_channels: boolean; perm_delete_messages: boolean; perm_ban: boolean; perm_mute: boolean; perm_post_locked: boolean };
+type CRole = RoleAppearance & { id: string; name: string; perm_manage_channels: boolean; perm_delete_messages: boolean; perm_ban: boolean; perm_mute: boolean; perm_post_locked: boolean };
 const PERMS = [["perm_manage_channels","Manage channels"],["perm_delete_messages","Delete messages"],["perm_ban","Ban members"],["perm_mute","Mute members"],["perm_post_locked","Post in locked channels"]] as const;
 type Message = { id: string; channel_id: string; user_id: string; content: string; created_at: string };
 
@@ -55,11 +59,6 @@ function AuthCard() {
   );
 }
 
-function Tag({ label, color }: { label: string; color?: string }) {
-  if (!color) return <span className="rounded bg-badge-admin px-1.5 py-0.5 text-[10px] font-semibold text-badge-admin-foreground">{label}</span>;
-  return <span className="rounded border px-1.5 py-0.5 text-[10px] font-semibold" style={{ borderColor: color, color }}>{label}</span>;
-}
-
 function RolesPanel({ roles, onClose, reload }: { roles: CRole[]; onClose: () => void; reload: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -70,26 +69,27 @@ function RolesPanel({ roles, onClose, reload }: { roles: CRole[]; onClose: () =>
   };
   const patch = async (id: string, p: Partial<CRole>) => {
     const { error } = await supabase.from("custom_roles").update(p).eq("id", id);
-    if (error) setErr(error.message); else reload();
+    if (error) { setErr(error.message); return false; }
+    setErr(null); reload(); return true;
   };
   const del = async (id: string) => { const { error } = await supabase.from("custom_roles").delete().eq("id", id); if (error) setErr(error.message); else reload(); };
   return (
-    <div className="absolute inset-0 z-20 overflow-y-auto bg-background/90 p-6 backdrop-blur">
+    <div role="dialog" aria-label="Roles" className="absolute inset-0 z-40 overflow-y-auto bg-background/90 p-4 backdrop-blur sm:p-6">
       <div className="mx-auto max-w-xl space-y-3">
-        <div className="flex items-center justify-between"><h3 className="text-lg font-semibold">Roles</h3><button onClick={onClose}><X className="h-4 w-4" /></button></div>
+        <div className="flex items-center justify-between"><h3 className="text-lg font-semibold">Roles</h3><Button variant="ghost" size="icon" aria-label="Close roles" onClick={onClose}><X className="h-4 w-4" /></Button></div>
         <div className="flex gap-2">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New role name" maxLength={32} className="flex-1 rounded-lg border border-glass-border bg-glass-strong px-3 py-2 text-sm outline-none" />
-          <button onClick={add} className="rounded-lg bg-primary px-3 text-sm text-primary-foreground">Create</button>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New role name" maxLength={32} className="min-w-0 flex-1 rounded-lg border border-glass-border bg-glass-strong px-3 py-2 text-sm outline-none" />
+          <Button onClick={add}>Create</Button>
         </div>
         {err && <p className="text-xs text-destructive">{err}</p>}
         {roles.map((r) => (
-          <div key={r.id} className="glass-strong space-y-2 rounded-xl p-3">
+          <div key={r.id} className="space-y-2 rounded-lg border border-glass-border p-3">
             <div className="flex items-center gap-2">
-              <input type="color" value={r.color} onChange={(e) => patch(r.id, { color: e.target.value })} className="h-6 w-6 bg-transparent" />
               <input defaultValue={r.name} maxLength={32} onBlur={(e) => e.target.value.trim() && e.target.value !== r.name && patch(r.id, { name: e.target.value.trim() })}
-                className="flex-1 bg-transparent text-sm font-semibold outline-none" style={{ color: r.color }} />
-              <button title="Delete role" onClick={() => del(r.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                aria-label="Role name" className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none" />
+              <Button variant="ghost" size="icon" title="Delete role" aria-label={`Delete ${r.name} role`} onClick={() => del(r.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
             </div>
+            <RoleAppearanceEditor role={r} save={(appearance) => patch(r.id, appearance)} />
             <div className="grid grid-cols-2 gap-1 text-xs">
               {PERMS.map(([k, label]) => (
                 <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={r[k]} onChange={(e) => patch(r.id, { [k]: e.target.checked })} />{label}</label>
@@ -189,6 +189,11 @@ function Workspace({ session }: { session: Session }) {
   const muted = !!mutes[me];
   const canPost = channel && !muted && (!channel.admin_only_post || can("perm_post_locked"));
   const topRole = (uid: string) => croles.find((r) => assign[uid]?.includes(r.id));
+  const memberName = (uid: string, className = "") => {
+    const role = topRole(uid);
+    const appearance = resolveNameAppearance(role, owners.includes(uid), fx[uid]?.name_fx);
+    return <RoleName appearance={appearance.role} title={role?.name ?? (owners.includes(uid) ? "Owner" : undefined)} className={`${className} ${fxClass(appearance.shopEffect)}`}>{names[uid] ?? "unknown"}</RoleName>;
+  };
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -269,7 +274,7 @@ function Workspace({ session }: { session: Session }) {
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-status-online" />
           </div>
           <div className="min-w-0 flex-1 leading-tight">
-            <p className={`truncate text-sm font-semibold ${fxClass(fx[me]?.name_fx)}`}>{names[me] ?? "…"}</p>
+            <p className="truncate text-sm font-semibold">{memberName(me)}</p>
             <p className="text-[11px] text-muted-foreground">Online</p>
           </div>
           <button title="Sign out" onClick={() => supabase.auth.signOut()} className="p-1 text-muted-foreground hover:text-foreground"><LogOut className="h-4 w-4" /></button>
@@ -289,7 +294,6 @@ function Workspace({ session }: { session: Session }) {
             <p className="text-sm text-muted-foreground">This is the start of the #{channel.name} channel.</p>
           </div>}
           {messages.map((m, i) => {
-            const r = topRole(m.user_id);
             const prev = messages[i - 1];
             const newDay = !prev || day(prev.created_at) !== day(m.created_at);
             const grouped = !newDay && prev?.user_id === m.user_id && new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < 5 * 60000;
@@ -303,8 +307,7 @@ function Workspace({ session }: { session: Session }) {
                     : <div className={`h-10 w-10 shrink-0 ${fxClass(fx[m.user_id]?.frame_fx)}`}><Avatar path={avatars[m.user_id]} name={names[m.user_id] ?? "?"} className="h-10 w-10" /></div>}
                   <div className="min-w-0 flex-1">
                     {!grouped && <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className={`font-semibold ${fxClass(fx[m.user_id]?.name_fx)}`} style={r && !fx[m.user_id]?.name_fx ? { color: r.color } : undefined}>{names[m.user_id] ?? "unknown"}</span>
-                      {owners.includes(m.user_id) ? <Tag label="Owner" /> : r && <Tag label={r.name} color={r.color} />}
+                      {memberName(m.user_id, "min-w-0 break-words font-semibold")}
                       <span className="text-[11px] text-muted-foreground">{time}</span>
                     </div>}
                     <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">{m.content}</p>
@@ -323,7 +326,7 @@ function Workspace({ session }: { session: Session }) {
         {err && <p className="px-4 text-xs text-destructive">{err}</p>}
         <form onSubmit={send} className="m-3 mt-1 flex items-center gap-2 rounded-lg bg-muted/70 px-4 py-2.5">
           <input disabled={!canPost} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000}
-            placeholder={muted ? `You're muted until ${new Date(mutes[me]!).toLocaleTimeString()}` : canPost ? `Message #${channel?.name ?? ""}` : "This channel is locked"}
+            placeholder={muted && mutes[me] ? `You're muted until ${new Date(mutes[me]).toLocaleTimeString()}` : canPost ? `Message #${channel?.name ?? ""}` : "This channel is locked"}
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed" />
           <button aria-label="Send" disabled={!canPost || !text.trim()} className="text-muted-foreground hover:text-foreground disabled:opacity-40"><Send className="h-5 w-5" /></button>
         </form>
@@ -332,15 +335,13 @@ function Workspace({ session }: { session: Session }) {
       <aside className={`${drawer(showMem, "r").replace("md:static md:translate-x-0", "lg:static lg:translate-x-0")} w-60 shrink-0 overflow-y-auto border-l border-glass-border bg-background/95 p-3 lg:bg-background/30`}>
         <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Members — {online.length} online</p>
         {people.map((uid) => {
-          const r = topRole(uid);
           const target = uid !== me && !owners.includes(uid);
           return (
             <div key={uid} className="rounded-md px-2 py-1.5 text-sm hover:bg-accent/40">
               <button disabled={!anyMod || !target} onClick={() => setMenu(menu === uid ? null : uid)} className="flex w-full items-center gap-2 text-left">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${online.includes(uid) ? "bg-status-online" : "bg-muted"}`} />
                 <div className={`h-6 w-6 shrink-0 ${fxClass(fx[uid]?.frame_fx)}`}><Avatar path={avatars[uid]} name={names[uid] ?? "?"} className="h-6 w-6 text-[10px]" /></div>
-                <span className={`truncate ${online.includes(uid) ? "" : "text-muted-foreground"} ${bans.includes(uid) ? "line-through" : ""}`} style={r ? { color: r.color } : undefined}>{names[uid]}</span>
-                {owners.includes(uid) ? <Tag label="Owner" /> : r && <Tag label={r.name} color={r.color} />}
+                {memberName(uid, `min-w-0 truncate ${online.includes(uid) ? "" : "text-muted-foreground"} ${bans.includes(uid) ? "line-through" : ""}`)}
               </button>
               {menu === uid && (
                 <div className="mt-2 space-y-2 rounded-lg bg-muted/50 p-2">
@@ -349,7 +350,7 @@ function Workspace({ session }: { session: Session }) {
                       const has = assign[uid]?.includes(cr.id);
                       return <label key={cr.id} className="flex items-center gap-2"><input type="checkbox" checked={!!has}
                         onChange={() => run(has ? supabase.from("member_roles").delete().eq("user_id", uid).eq("role_id", cr.id) : supabase.from("member_roles").insert({ user_id: uid, role_id: cr.id }))} />
-                        <span style={{ color: cr.color }}>{cr.name}</span></label>;
+                        <RoleName appearance={cr}>{cr.name}</RoleName></label>;
                     })}
                   </div>}
                   {can("perm_mute") && <div className="flex flex-wrap gap-1">

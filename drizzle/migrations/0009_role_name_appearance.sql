@@ -1,0 +1,1 @@
+ALTER TABLE public.custom_roles ADD COLUMN color_end text DEFAULT NULL CHECK (color_end IS NULL OR color_end ~ '^#[0-9a-fA-F]{6}$'), ADD COLUMN shine boolean NOT NULL DEFAULT false, ADD COLUMN glow boolean NOT NULL DEFAULT false;

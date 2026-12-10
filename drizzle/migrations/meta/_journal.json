@@ -64,6 +64,13 @@
       "when": 1796133202600,
       "tag": "0008_banned_lose_powers",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796944211203,
+      "tag": "0009_role_name_appearance",
+      "breakpoints": true
     }
   ]
 }

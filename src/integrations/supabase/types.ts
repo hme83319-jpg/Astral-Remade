@@ -66,7 +66,9 @@ export type Database = {
       custom_roles: {
         Row: {
           color: string
+          color_end: string | null
           created_at: string
+          glow: boolean
           id: string
           name: string
           perm_ban: boolean
@@ -74,11 +76,14 @@ export type Database = {
           perm_manage_channels: boolean
           perm_mute: boolean
           perm_post_locked: boolean
+          shine: boolean
         }
         ComputedFields: never
         Insert: {
           color?: string
+          color_end?: string | null
           created_at?: string
+          glow?: boolean
           id?: string
           name: string
           perm_ban?: boolean
@@ -86,10 +91,13 @@ export type Database = {
           perm_manage_channels?: boolean
           perm_mute?: boolean
           perm_post_locked?: boolean
+          shine?: boolean
         }
         Update: {
           color?: string
+          color_end?: string | null
           created_at?: string
+          glow?: boolean
           id?: string
           name?: string
           perm_ban?: boolean
@@ -97,6 +105,7 @@ export type Database = {
           perm_manage_channels?: boolean
           perm_mute?: boolean
           perm_post_locked?: boolean
+          shine?: boolean
         }
         Relationships: []
       }

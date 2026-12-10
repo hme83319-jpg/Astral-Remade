@@ -214,3 +214,28 @@
 .fx-frame-neon { box-shadow: 0 0 0 2px oklch(0.8 0.2 320), 0 0 14px oklch(0.75 0.25 320); border-radius: 9999px; }
 @keyframes fx-flicker { 50% { box-shadow: 0 0 0 2px oklch(0.75 0.2 50), 0 0 18px oklch(0.65 0.24 30); } }
 .fx-frame-fire { box-shadow: 0 0 0 2px oklch(0.7 0.22 35), 0 0 10px oklch(0.7 0.22 45); border-radius: 9999px; animation: fx-flicker 1.2s ease-in-out infinite; }
+
+:root { --role-highlight: oklch(1 0 0); }
+.role-name { color: var(--role-color); }
+.role-name-ink { color: inherit; }
+.role-gradient .role-name-ink, .role-shine .role-name-ink {
+  background-image: linear-gradient(100deg, var(--role-color), var(--role-end));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.role-shine .role-name-ink {
+  background-image: linear-gradient(110deg, var(--role-color) 0%, var(--role-end) 30%, var(--role-highlight) 45%, var(--role-end) 60%, var(--role-color) 100%);
+  background-size: 250% 100%;
+  animation: role-shine 3.5s ease-in-out infinite;
+}
+.role-glow { animation: role-glow 2.5s ease-in-out infinite; }
+@keyframes role-shine { 0%, 15% { background-position: 100% 0; } 75%, 100% { background-position: 0% 0; } }
+@keyframes role-glow {
+  0%, 100% { filter: drop-shadow(0 0 1px var(--role-color)); }
+  50% { filter: drop-shadow(0 0 5px var(--role-color)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-glow, .role-shine .role-name-ink { animation: none; }
+  .role-glow { filter: drop-shadow(0 0 2px var(--role-color)); }
+}

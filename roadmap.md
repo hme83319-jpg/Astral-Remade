@@ -16,3 +16,4 @@
 - [ ] Find and fix bugs (errors in console/build)
 - [x] Movies tab removed at user request (they'll find another approach)
 - [x] Verify and save Books favorites
+- [x] Replace chat role tags with Discord-style name colors, gradients, shine/glow controls; verified persistence after reload and mobile layout
