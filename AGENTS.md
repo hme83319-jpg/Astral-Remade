@@ -13,3 +13,5 @@
 - Books favorites use device-local storage keyed by game ID, read after hydration; this preserves selections without changing account or database permissions.
 - Chat role appearance is stored on custom_roles and rendered through RoleName CSS tokens; assigned roles override shop name effects, while database role permissions remain authoritative.
 - Chat member groups exclude bans and assign each member once (owner, first custom role in loaded order, then unassigned); shared grouping logic keeps counts and desktop/mobile lists consistent.
+- Owner appearance is a protected singleton separate from role grants; cosmetic edits must never grant, revoke, or weaken owner privileges.
+- Voice uses native WebRTC with authenticated, room-scoped RPC signaling and expiring sessions; stop microphone tracks and peers on leave, access loss, channel change, or unmount. No audio is stored.

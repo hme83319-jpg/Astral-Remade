@@ -1,9 +1,9 @@
 import type { RoleAppearance } from "./role-appearance";
 
 type ListRole = RoleAppearance & { id: string; name: string };
-export function groupChatMembers(names: Record<string, string>, bans: string[], owners: string[], roles: ListRole[], assignments: Record<string, string[]>, online: string[]) {
+export function groupChatMembers(names: Record<string, string>, bans: string[], owners: string[], roles: ListRole[], assignments: Record<string, string[]>, online: string[], ownerAppearance?: RoleAppearance & { name: string }) {
   const groups: { id: string; name: string; appearance?: RoleAppearance; members: string[] }[] = [
-    { id: "owner", name: "Owner", appearance: { color: "var(--badge-admin)" }, members: [] },
+    { id: "owner", name: ownerAppearance?.name ?? "Owner", appearance: ownerAppearance ?? { color: "var(--badge-admin)" }, members: [] },
     ...roles.map((role) => ({ id: role.id, name: role.name, appearance: role, members: [] as string[] })),
     { id: "members", name: "Members", members: [] },
   ];

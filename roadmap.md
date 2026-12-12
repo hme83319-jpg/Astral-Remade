@@ -18,3 +18,5 @@
 - [x] Verify and save Books favorites
 - [x] Replace chat role tags with Discord-style name colors, gradients, shine/glow controls; verified persistence after reload and mobile layout
 - [ ] Hide banned chat members, group members by role, improve shine; verify on phone and desktop
+- [ ] Edit and persist Owner role appearance without changing owner privileges
+- [ ] Add voice channels with microphone, mute, leave, and secure member access; verify and save

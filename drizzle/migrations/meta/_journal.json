@@ -71,6 +71,13 @@
       "when": 1796944211203,
       "tag": "0009_role_name_appearance",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797107144623,
+      "tag": "0010_owner_appearance_voice_channels",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { fxClass } from "@/lib/shop";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Hash, LogOut, Trash2, Send, Plus, Pencil, Settings2, X, Lock, Menu, Users } from "lucide-react";
+import { Hash, LogOut, Trash2, Send, Plus, Pencil, Settings2, X, Lock, Menu, Users, Volume2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Avatar } from "@/components/Avatar";
@@ -10,8 +10,10 @@ import { RoleAppearanceEditor } from "@/components/RoleAppearanceEditor";
 import { resolveNameAppearance, type RoleAppearance } from "@/lib/role-appearance";
 import { Button } from "@/components/ui/button";
 import { groupChatMembers } from "@/lib/chat-members";
+import { OwnerRoleEditor, type OwnerAppearance } from "@/components/OwnerRoleEditor";
+import { VoiceChannel } from "@/components/VoiceChannel";
 
-type Channel = { id: string; name: string; admin_only_post: boolean };
+type Channel = { id: string; name: string; admin_only_post: boolean; kind: string };
 type CRole = RoleAppearance & { id: string; name: string; perm_manage_channels: boolean; perm_delete_messages: boolean; perm_ban: boolean; perm_mute: boolean; perm_post_locked: boolean };
 const PERMS = [["perm_manage_channels","Manage channels"],["perm_delete_messages","Delete messages"],["perm_ban","Ban members"],["perm_mute","Mute members"],["perm_post_locked","Post in locked channels"]] as const;
 type Message = { id: string; channel_id: string; user_id: string; content: string; created_at: string };
@@ -60,7 +62,7 @@ function AuthCard() {
   );
 }
 
-function RolesPanel({ roles, onClose, reload }: { roles: CRole[]; onClose: () => void; reload: () => void }) {
+function RolesPanel({ roles, ownerRole, onClose, reload }: { roles: CRole[]; ownerRole: OwnerAppearance | null; onClose: () => void; reload: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [name, setName] = useState("");
   const add = async () => {
@@ -78,6 +80,7 @@ function RolesPanel({ roles, onClose, reload }: { roles: CRole[]; onClose: () =>
     <div role="dialog" aria-label="Roles" className="absolute inset-0 z-40 overflow-y-auto bg-background/90 p-4 backdrop-blur sm:p-6">
       <div className="mx-auto max-w-xl space-y-3">
         <div className="flex items-center justify-between"><h3 className="text-lg font-semibold">Roles</h3><Button variant="ghost" size="icon" aria-label="Close roles" onClick={onClose}><X className="h-4 w-4" /></Button></div>
+        {ownerRole && <OwnerRoleEditor role={ownerRole} reload={reload} />}
         <div className="flex gap-2">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New role name" maxLength={32} className="min-w-0 flex-1 rounded-lg border border-glass-border bg-glass-strong px-3 py-2 text-sm outline-none" />
           <Button onClick={add}>Create</Button>
@@ -112,6 +115,10 @@ function Workspace({ session }: { session: Session }) {
   const [avatars, setAvatars] = useState<Record<string, string | null>>({});
   const [fx, setFx] = useState<Record<string, { name_fx: string | null; frame_fx: string | null }>>({});
   const [owners, setOwners] = useState<string[]>([]);
+  const [ownerRole, setOwnerRole] = useState<OwnerAppearance | null>(null);
+  const [newChannel, setNewChannel] = useState(false);
+  const [channelName, setChannelName] = useState("");
+  const [channelKind, setChannelKind] = useState<"text" | "voice">("text");
   const [croles, setCroles] = useState<CRole[]>([]);
   const [assign, setAssign] = useState<Record<string, string[]>>({});
   const [mutes, setMutes] = useState<Record<string, string>>({});
@@ -128,7 +135,7 @@ function Workspace({ session }: { session: Session }) {
   const endRef = useRef<HTMLDivElement>(null);
 
   const loadPeople = async () => {
-    const [{ data: p }, { data: r }, { data: cr }, { data: mr }, { data: mu }, { data: bn }, { data: wl }] = await Promise.all([
+    const [{ data: p }, { data: r }, { data: cr }, { data: mr }, { data: mu }, { data: bn }, { data: wl }, { data: appearance }] = await Promise.all([
       supabase.from("profiles").select("id, username, display_name, avatar_url"),
       supabase.from("user_roles").select("user_id, role").eq("role", "admin"),
       supabase.from("custom_roles").select("*").order("created_at"),
@@ -136,7 +143,9 @@ function Workspace({ session }: { session: Session }) {
       supabase.from("mutes").select("user_id, until"),
       supabase.from("bans").select("user_id"),
       supabase.from("wallets").select("user_id, name_fx, frame_fx"),
+      supabase.from("owner_role_settings").select("*").eq("id", true).single(),
     ]);
+    setOwnerRole(appearance);
     setNames(Object.fromEntries((p ?? []).map((x) => [x.id, x.display_name || x.username])));
     setAvatars(Object.fromEntries((p ?? []).map((x) => [x.id, x.avatar_url])));
     setOwners((r ?? []).map((x) => x.user_id));
@@ -158,7 +167,7 @@ function Workspace({ session }: { session: Session }) {
   useEffect(() => { loadChannels(); loadPeople(); }, []);
 
   useEffect(() => {
-    const refresh = () => { void loadPeople(); };
+    const refresh = () => { void loadPeople(); void loadChannels(); };
     const timer = window.setInterval(refresh, 15000);
     window.addEventListener("focus", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
@@ -196,12 +205,12 @@ function Workspace({ session }: { session: Session }) {
   const can = (k: (typeof PERMS)[number][0]) => isOwner || myRoles.some((r) => r[k]);
   const channel = channels.find((c) => c.id === active);
   const muted = !!mutes[me];
-  const canPost = channel && !muted && (!channel.admin_only_post || can("perm_post_locked"));
+  const canPost = channel && channel.kind !== "voice" && !muted && (!channel.admin_only_post || can("perm_post_locked"));
   const topRole = (uid: string) => croles.find((r) => assign[uid]?.includes(r.id));
   const memberName = (uid: string, className = "") => {
     const role = topRole(uid);
-    const appearance = resolveNameAppearance(role, owners.includes(uid), fx[uid]?.name_fx);
-    return <RoleName appearance={appearance.role} title={role?.name ?? (owners.includes(uid) ? "Owner" : undefined)} className={`${className} ${fxClass(appearance.shopEffect)}`}>{names[uid] ?? "unknown"}</RoleName>;
+    const appearance = resolveNameAppearance(role, owners.includes(uid), fx[uid]?.name_fx, ownerRole ?? undefined);
+    return <RoleName appearance={appearance.role} title={owners.includes(uid) ? ownerRole?.name ?? "Owner" : role?.name} className={`${className} ${fxClass(appearance.shopEffect)}`}>{names[uid] ?? "unknown"}</RoleName>;
   };
 
   const send = async (e: FormEvent) => {
@@ -218,11 +227,12 @@ function Workspace({ session }: { session: Session }) {
     const { error } = await supabase.from("messages").delete().eq("id", id);
     if (error) setErr(error.message); else setMessages((p) => p.filter((m) => m.id !== id));
   };
-  const addChannel = async () => {
-    const name = prompt("Channel name")?.trim().toLowerCase().replace(/\s+/g, "-");
+  const addChannel = async (event: FormEvent) => {
+    event.preventDefault();
+    const name = channelName.trim().toLowerCase().replace(/\s+/g, "-");
     if (!name) return;
-    const { error } = await supabase.from("channels").insert({ name });
-    if (error) setErr(error.message); else loadChannels();
+    const { data, error } = await supabase.from("channels").insert({ name, kind: channelKind }).select().single();
+    if (error) setErr(error.message); else { setErr(null); setNewChannel(false); setChannelName(""); await loadChannels(); setActive(data.id); setShowCh(false); }
   };
   const editChannel = async (c: Channel) => {
     const name = prompt("Rename channel (leave empty to delete)", c.name);
@@ -239,7 +249,7 @@ function Workspace({ session }: { session: Session }) {
   };
   const mute = (uid: string, mins: number) => run(supabase.from("mutes").upsert({ user_id: uid, until: new Date(Date.now() + mins * 60000).toISOString(), muted_by: me }));
 
-  const memberGroups = useMemo(() => groupChatMembers(names, bans, owners, croles, assign, online), [names, bans, owners, croles, assign, online]);
+  const memberGroups = useMemo(() => groupChatMembers(names, bans, owners, croles, assign, online, ownerRole ?? undefined), [names, bans, owners, croles, assign, online, ownerRole]);
   const onlineCount = memberGroups.flatMap((group) => group.members).filter((id) => online.includes(id)).length;
   const anyMod = can("perm_ban") || can("perm_mute") || isOwner;
 
@@ -254,7 +264,13 @@ function Workspace({ session }: { session: Session }) {
 
   return (
     <div className="glass-strong relative flex h-[calc(100dvh-7rem)] overflow-hidden rounded-2xl md:h-[calc(100vh-6rem)]">
-      {panel && isOwner && <RolesPanel roles={croles} onClose={() => setPanel(false)} reload={loadPeople} />}
+      {panel && isOwner && <RolesPanel roles={croles} ownerRole={ownerRole} onClose={() => setPanel(false)} reload={loadPeople} />}
+      {newChannel && can("perm_manage_channels") && <div role="dialog" aria-label="Create channel" className="absolute inset-0 z-40 flex items-start justify-center bg-background/90 p-4 pt-10 backdrop-blur"><form onSubmit={addChannel} className="w-full max-w-sm space-y-4 rounded-lg border border-glass-border bg-background p-4">
+        <div className="flex items-center justify-between"><h3 className="font-semibold">Create channel</h3><Button type="button" variant="ghost" size="icon" aria-label="Close create channel" onClick={() => setNewChannel(false)}><X /></Button></div>
+        <label className="block text-sm">Channel name<input required aria-label="Channel name" maxLength={64} value={channelName} onChange={(event) => setChannelName(event.target.value)} className="mt-1 w-full rounded-md border border-glass-border bg-muted px-3 py-2 outline-none" /></label>
+        <fieldset className="flex flex-wrap gap-4 text-sm"><legend className="mb-2">Channel type</legend><label className="flex items-center gap-2"><input type="radio" name="kind" checked={channelKind === "text"} onChange={() => setChannelKind("text")} /><Hash className="h-4 w-4" />Text</label><label className="flex items-center gap-2"><input type="radio" name="kind" checked={channelKind === "voice"} onChange={() => setChannelKind("voice")} /><Volume2 className="h-4 w-4" />Voice</label></fieldset>
+        {err && <p role="alert" className="text-xs text-destructive">{err}</p>}<Button type="submit" className="w-full">Create channel</Button>
+      </form></div>}
       {(showCh || showMem) && <div className="absolute inset-0 z-20 bg-background/60 md:hidden" onClick={() => { setShowCh(false); setShowMem(false); }} />}
       <aside className={`${drawer(showCh, "l")} flex w-60 shrink-0 flex-col border-r border-glass-border bg-background/95 md:w-56 md:bg-background/30`}>
         <div className="flex h-12 items-center border-b border-glass-border px-4 font-semibold">Astral</div>
@@ -262,21 +278,23 @@ function Workspace({ session }: { session: Session }) {
           <div className="mb-1 mt-2 flex items-center justify-between px-2">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Text channels</p>
             <div className="flex gap-2 text-muted-foreground">
-              {isOwner && <button title="Manage roles" onClick={() => setPanel(true)} className="hover:text-foreground"><Settings2 className="h-4 w-4" /></button>}
-              {can("perm_manage_channels") && <button title="Add channel" onClick={addChannel} className="hover:text-foreground"><Plus className="h-4 w-4" /></button>}
+              {isOwner && <Button variant="ghost" size="icon" aria-label="Manage roles" title="Manage roles" onClick={() => setPanel(true)} className="h-7 w-7"><Settings2 className="h-4 w-4" /></Button>}
+              {can("perm_manage_channels") && <Button variant="ghost" size="icon" aria-label="Add channel" title="Add channel" onClick={() => { setChannelKind("text"); setErr(null); setNewChannel(true); }} className="h-7 w-7"><Plus className="h-4 w-4" /></Button>}
             </div>
           </div>
-          {channels.map((c) => (
+          {(["text", "voice"] as const).map((kind) => <div key={kind}>
+          {kind === "voice" && <p className="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase text-muted-foreground">Voice channels</p>}
+          {channels.filter((c) => c.kind === kind).map((c) => (
             <div key={c.id} className={`group flex items-center gap-2 rounded-md px-2 py-2 text-[15px] transition-colors md:py-1.5 md:text-sm ${active === c.id ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"}`}>
               <button onClick={() => pick(c.id)} className="flex min-w-0 flex-1 items-center gap-2">
-                {c.admin_only_post ? <Lock className="h-4 w-4 shrink-0" /> : <Hash className="h-4 w-4 shrink-0" />}<span className="truncate">{c.name}</span>
+                {c.kind === "voice" ? <Volume2 className="h-4 w-4 shrink-0" /> : c.admin_only_post ? <Lock className="h-4 w-4 shrink-0" /> : <Hash className="h-4 w-4 shrink-0" />}<span className="truncate">{c.name}</span>
               </button>
               {can("perm_manage_channels") && <>
-                <button title={c.admin_only_post ? "Unlock posting" : "Lock posting"} onClick={() => toggleLock(c)} className="md:opacity-0 md:group-hover:opacity-100"><Lock className="h-3.5 w-3.5" /></button>
+                {c.kind !== "voice" && <button title={c.admin_only_post ? "Unlock posting" : "Lock posting"} onClick={() => toggleLock(c)} className="md:opacity-0 md:group-hover:opacity-100"><Lock className="h-3.5 w-3.5" /></button>}
                 <button title="Edit channel" onClick={() => editChannel(c)} className="md:opacity-0 md:group-hover:opacity-100"><Pencil className="h-3.5 w-3.5" /></button>
               </>}
             </div>
-          ))}
+          ))}</div>)}
         </div>
         <div className="flex items-center gap-2 border-t border-glass-border bg-background/40 px-2 py-2">
           <div className={`relative h-8 w-8 shrink-0 ${fxClass(fx[me]?.frame_fx)}`}>
@@ -294,9 +312,10 @@ function Workspace({ session }: { session: Session }) {
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-glass-border px-3 font-semibold">
           <button aria-label="Channels" onClick={() => setShowCh(true)} className="rounded-md p-1 text-muted-foreground hover:bg-accent md:hidden"><Menu className="h-5 w-5" /></button>
-          <Hash className="h-5 w-5 text-muted-foreground" /><span className="truncate">{channel?.name}</span>
+          {channel?.kind === "voice" ? <Volume2 className="h-5 w-5 text-muted-foreground" /> : <Hash className="h-5 w-5 text-muted-foreground" />}<span className="truncate">{channel?.name}</span>
           <button aria-label="Members" onClick={() => setShowMem(true)} className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-accent lg:hidden"><Users className="h-5 w-5" /></button>
         </header>
+        {channel?.kind === "voice" ? <VoiceChannel key={channel.id} channelId={channel.id} name={channel.name} names={names} blocked={muted} /> : <>
         <div className="flex-1 overflow-y-auto py-3">
           {channel && <div className="px-4 pb-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent"><Hash className="h-8 w-8" /></div>
@@ -339,7 +358,7 @@ function Workspace({ session }: { session: Session }) {
             placeholder={muted && mutes[me] ? `You're muted until ${new Date(mutes[me]).toLocaleTimeString()}` : canPost ? `Message #${channel?.name ?? ""}` : "This channel is locked"}
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed" />
           <button aria-label="Send" disabled={!canPost || !text.trim()} className="text-muted-foreground hover:text-foreground disabled:opacity-40"><Send className="h-5 w-5" /></button>
-        </form>
+        </form></>}
       </section>
 
       <aside className={`${drawer(showMem, "r").replace("md:static md:translate-x-0", "lg:static lg:translate-x-0")} w-60 shrink-0 overflow-y-auto border-l border-glass-border bg-background/95 p-3 lg:bg-background/30`}>

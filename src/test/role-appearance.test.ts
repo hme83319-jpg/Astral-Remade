@@ -26,4 +26,8 @@ describe("Role name appearance", () => {
     expect(roleColor("url(https://example.com)")).toBeUndefined();
     expect(roleColor("#e292fe")).toBe("#e292fe");
   });
+  it("applies editable owner appearance ahead of assigned roles and shop effects", () => {
+    const owner = { color: "#12ab34", color_end: "#abcdef", shine: true, glow: true };
+    expect(resolveNameAppearance({ color: "#123456" }, true, "rainbow", owner)).toEqual({ role: owner, shopEffect: null });
+  });
 });

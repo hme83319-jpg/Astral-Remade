@@ -15,4 +15,8 @@ describe("Chat member groups", () => {
   it("sorts online members first inside each role group", () => {
     expect(groupChatMembers({ a: "Amy", z: "Zoe" }, [], [], roles, { a: ["helpers"], z: ["helpers"] }, ["z"])[0]?.members).toEqual(["z", "a"]);
   });
+  it("uses the saved owner name and appearance in the owner member group", () => {
+    const owner = { name: "Creator", color: "#12ab34", shine: true, glow: true };
+    expect(groupChatMembers({ a: "Alice" }, [], ["a"], [], {}, [], owner)[0]).toEqual({ id: "owner", name: "Creator", appearance: owner, members: ["a"] });
+  });
 });

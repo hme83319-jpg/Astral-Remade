@@ -46,6 +46,7 @@ export type Database = {
           admin_only_post: boolean
           created_at: string
           id: string
+          kind: string
           name: string
         }
         ComputedFields: never
@@ -53,12 +54,14 @@ export type Database = {
           admin_only_post?: boolean
           created_at?: string
           id?: string
+          kind?: string
           name: string
         }
         Update: {
           admin_only_post?: boolean
           created_at?: string
           id?: string
+          kind?: string
           name?: string
         }
         Relationships: []
@@ -234,6 +237,34 @@ export type Database = {
           },
         ]
       }
+      owner_role_settings: {
+        Row: {
+          color: string
+          color_end: string | null
+          glow: boolean
+          id: boolean
+          name: string
+          shine: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          color_end?: string | null
+          glow?: boolean
+          id?: boolean
+          name?: string
+          shine?: boolean
+        }
+        Update: {
+          color?: string
+          color_end?: string | null
+          glow?: boolean
+          id?: boolean
+          name?: string
+          shine?: boolean
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -283,6 +314,83 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      voice_sessions: {
+        Row: {
+          channel_id: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel_id: string
+          id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          channel_id?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_sessions_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voice_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      voice_signals: {
+        Row: {
+          created_at: string
+          id: number
+          payload: NonNullable<Json>
+          receiver_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          payload: NonNullable<Json>
+          receiver_id: string
+          sender_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          payload?: NonNullable<Json>
+          receiver_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_signals_receiver_id_fkey"
+            columns: ["receiver_id"]
+            isOneToOne: false
+            referencedRelation: "voice_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voice_signals_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "voice_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       wallets: {
         Row: {
@@ -411,6 +519,14 @@ export type Database = {
       is_member: { Args: { _uid: string }; Returns: boolean }
       is_muted: { Args: { _uid: string }; Returns: boolean }
       shop_price: { Args: { _item: string }; Returns: number }
+      voice_send: {
+        Args: { _payload: Json; _receiver: string; _session: string }
+        Returns: undefined
+      }
+      voice_sync: {
+        Args: { _channel: string; _leave?: boolean; _session: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
