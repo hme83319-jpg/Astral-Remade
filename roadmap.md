@@ -21,6 +21,6 @@
 - [ ] Edit and persist Owner role appearance without changing owner privileges
 - [ ] Add voice channels with microphone, mute, leave, and secure member access; verify and save
 - [ ] Finish voice audio-transfer verification and save changes
-- [ ] Add owner-only own coin balance control
+- [x] Add owner-only own coin balance control; verify member RPC and direct-write restrictions
 - [ ] Add secure item-and-coin offers with recipient acceptance, rejection, and sender cancellation
 - [ ] Verify trading, permissions, and phone layout; save changes

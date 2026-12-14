@@ -25,6 +25,7 @@ export function TradingPanel({ me, owned, balance, owner, refresh }: { me: strin
     return data;
   }});
   const inventory = useQuery({ queryKey: ["trade-inventory", me, recipient], enabled: !!recipient, queryFn: async () => {
+    if (!recipient) return [];
     const { data, error } = await supabase.from("inventory").select("item_id").eq("user_id", recipient);
     if (error) throw error;
     return (data ?? []).map((row) => row.item_id);
@@ -82,7 +83,7 @@ export function TradingPanel({ me, owned, balance, owner, refresh }: { me: strin
     </form>
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {(mutation.error || members.error || inventory.error || trades.error) && <p role="alert" className="text-sm text-destructive">{(mutation.error || members.error || inventory.error || trades.error)?.message}</p>}
-    <div className="space-y-3"><div className="flex items-center justify-between gap-2"><h4 className="font-semibold">Recent trades</h4><Button variant="ghost" size="sm" onClick={() => { void trades.refetch(); void inventory.refetch(); refresh(); }}>Refresh trades</Button></div>
+    <div className="space-y-3"><div className="flex items-center justify-between gap-2"><h4 className="font-semibold">Recent trades</h4><Button variant="ghost" size="sm" onClick={() => { void trades.refetch(); if (recipient) void inventory.refetch(); refresh(); }}>Refresh trades</Button></div>
       {trades.isPending ? <p className="text-sm text-muted-foreground">Loading trades…</p> : !trades.data?.offers.length ? <p className="text-sm text-muted-foreground">No trades yet.</p> : trades.data.offers.map((trade) => <article key={trade.id} aria-label={`Trade ${trade.id}`} className="space-y-2 rounded-xl border border-glass-border p-3">
         <p className="break-words text-sm font-semibold">{trades.data.names[trade.sender_id] ?? "Member"} → {trades.data.names[trade.recipient_id] ?? "Member"}</p>
         <p className="text-xs capitalize text-muted-foreground">{trade.status}</p>
