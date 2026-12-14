@@ -18,9 +18,9 @@
 - [x] Verify and save Books favorites
 - [x] Replace chat role tags with Discord-style name colors, gradients, shine/glow controls; verified persistence after reload and mobile layout
 - [ ] Hide banned chat members, group members by role, improve shine; verify on phone and desktop
-- [ ] Edit and persist Owner role appearance without changing owner privileges
-- [ ] Add voice channels with microphone, mute, leave, and secure member access; verify and save
-- [ ] Finish voice audio-transfer verification and save changes
+- [x] Edit and persist Owner role appearance without changing owner privileges
+- [x] Add voice channels with microphone, mute, leave, and secure member access; verify and save
+- [x] Finish voice audio-transfer verification and save changes; two-way audio packets, mute/unmute, and cleanup checked
 - [x] Add owner-only own coin balance control; verify member RPC and direct-write restrictions
-- [ ] Add secure item-and-coin offers with recipient acceptance, rejection, and sender cancellation
-- [ ] Verify trading, permissions, and phone layout; save changes
+- [x] Add secure item-and-coin offers with recipient acceptance, rejection, and sender cancellation
+- [x] Verify trading, permissions, and phone layout; 24 tests passed, including live recipient permissions and repeat-acceptance regression

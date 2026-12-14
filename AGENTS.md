@@ -17,3 +17,4 @@
 - Voice uses native WebRTC with authenticated, room-scoped RPC signaling and expiring sessions; stop microphone tracks and peers on leave, access loss, channel change, or unmount. No audio is stored.
 - Trading uses participant-only offer reads and authenticated RPC writes; acceptance locks both wallets in user-id order and swaps everything atomically after rechecking membership, ownership, balances, and duplicate items. Shop wallet writers share those locks; transferred effects are unequipped.
 - Owner coin changes derive the target from auth.uid() and require active membership plus the protected admin role; client controls never authorize balance writes.
+- is_member checks only the caller. Trade RPCs validate counterparties through protected profile/ban queries instead, preserving the existing caller-only membership contract.
