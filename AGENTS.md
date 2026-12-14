@@ -15,3 +15,5 @@
 - Chat member groups exclude bans and assign each member once (owner, first custom role in loaded order, then unassigned); shared grouping logic keeps counts and desktop/mobile lists consistent.
 - Owner appearance is a protected singleton separate from role grants; cosmetic edits must never grant, revoke, or weaken owner privileges.
 - Voice uses native WebRTC with authenticated, room-scoped RPC signaling and expiring sessions; stop microphone tracks and peers on leave, access loss, channel change, or unmount. No audio is stored.
+- Trading uses participant-only offer reads and authenticated RPC writes; acceptance locks both wallets in user-id order and swaps everything atomically after rechecking membership, ownership, balances, and duplicate items. Shop wallet writers share those locks; transferred effects are unequipped.
+- Owner coin changes derive the target from auth.uid() and require active membership plus the protected admin role; client controls never authorize balance writes.

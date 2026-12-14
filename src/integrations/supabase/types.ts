@@ -296,6 +296,61 @@ export type Database = {
         }
         Relationships: []
       }
+      trades: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_coins: number
+          recipient_id: string
+          recipient_items: string[]
+          resolved_at: string | null
+          sender_coins: number
+          sender_id: string
+          sender_items: string[]
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_coins?: number
+          recipient_id: string
+          recipient_items?: string[]
+          resolved_at?: string | null
+          sender_coins?: number
+          sender_id: string
+          sender_items?: string[]
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_coins?: number
+          recipient_id?: string
+          recipient_items?: string[]
+          resolved_at?: string | null
+          sender_coins?: number
+          sender_id?: string
+          sender_items?: string[]
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trades_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trades_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -472,6 +527,33 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_trade: {
+        Args: {
+          _recipient: string
+          _recipient_coins: number
+          _recipient_items: string[]
+          _sender_coins: number
+          _sender_items: string[]
+        }
+        Returns: {
+          created_at: string
+          id: string
+          recipient_coins: number
+          recipient_id: string
+          recipient_items: string[]
+          resolved_at: string | null
+          sender_coins: number
+          sender_id: string
+          sender_items: string[]
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "trades"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       ensure_wallet: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -518,6 +600,45 @@ export type Database = {
       }
       is_member: { Args: { _uid: string }; Returns: boolean }
       is_muted: { Args: { _uid: string }; Returns: boolean }
+      owner_set_coins: {
+        Args: { _coins: number }
+        Returns: {
+          coins: number
+          cursor_fx: string | null
+          frame_fx: string | null
+          last_claim: string | null
+          name_fx: string | null
+          streak: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      resolve_trade: {
+        Args: { _action: string; _trade: string }
+        Returns: {
+          created_at: string
+          id: string
+          recipient_coins: number
+          recipient_id: string
+          recipient_items: string[]
+          resolved_at: string | null
+          sender_coins: number
+          sender_id: string
+          sender_items: string[]
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "trades"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       shop_price: { Args: { _item: string }; Returns: number }
       voice_send: {
         Args: { _payload: Json; _receiver: string; _session: string }

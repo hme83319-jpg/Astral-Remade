@@ -3,6 +3,7 @@ import { Coins, Flame, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ITEMS, cursorCss, type Slot } from "@/lib/shop";
 import type { Tables } from "@/integrations/supabase/types";
+import { TradingPanel } from "@/components/TradingPanel";
 
 type Wallet = Tables<"wallets">;
 export const applyCursor = (id?: string | null) => { document.documentElement.style.cursor = cursorCss(id); };
@@ -27,10 +28,15 @@ export function ShopView() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [left, setLeft] = useState("");
+  const [me, setMe] = useState("");
+  const [owner, setOwner] = useState(false);
 
   const load = async () => {
     const { data: s } = await supabase.auth.getSession();
     setSignedIn(!!s.session); if (!s.session) return;
+    setMe(s.session.user.id);
+    const role = await supabase.rpc("has_role", { _user_id: s.session.user.id, _role: "admin" });
+    setOwner(role.data === true);
     const { data, error } = await supabase.rpc("ensure_wallet");
     if (error) { setMsg(error.message); return; }
     setW(data as Wallet);
@@ -67,6 +73,7 @@ export function ShopView() {
         </button>
       </section>
       {msg && <p className="text-center text-sm text-muted-foreground">{msg}</p>}
+      <TradingPanel me={me} owned={owned} balance={w.coins} owner={owner} refresh={() => { void load(); }} />
       {SECTIONS.map(([slot, title]) => (
         <section key={slot} className="glass-strong rounded-2xl p-5">
           <h3 className="mb-3 font-semibold">{title}</h3>
